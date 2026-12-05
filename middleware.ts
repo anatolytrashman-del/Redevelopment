@@ -5,6 +5,7 @@ import {
   CATALOG_DOMAIN_SPLIT_ENABLED,
   normalizeSiteMode,
 } from './src/lib/sites';
+import { catalogPathShouldRedirectHome, type CatalogSlugs } from './src/lib/catalogGone';
 import {
   MATRESHKA_PREVIEW_FLAG,
   MATRESHKA_TENANT_PARAM,
@@ -280,7 +281,35 @@ function edgeSiteMode(): ReturnType<typeof normalizeSiteMode> {
   return normalizeSiteMode(gProcess?.env?.PUBLIC_SITE || gProcess?.env?.VITE_PUBLIC_SITE);
 }
 
-export default function middleware(request: Request) {
+
+const CATALOG_SLUGS_MIN = 50;
+let catalogSlugsCache: CatalogSlugs | null | undefined;
+
+async function loadCatalogSlugs(request: Request): Promise<CatalogSlugs | null> {
+  if (catalogSlugsCache !== undefined) return catalogSlugsCache;
+  try {
+    const res = await fetch(new URL('/data/catalog-slugs.json', request.url));
+    if (!res.ok) {
+      catalogSlugsCache = null;
+      return null;
+    }
+    const data = (await res.json()) as CatalogSlugs;
+    const total = (Array.isArray(data?.tc) ? data.tc.length : 0) + (Array.isArray(data?.bc) ? data.bc.length : 0);
+    catalogSlugsCache = total >= CATALOG_SLUGS_MIN ? data : null;
+    return catalogSlugsCache;
+  } catch {
+    catalogSlugsCache = null;
+    return null;
+  }
+}
+
+async function catalogHomeRedirect(request: Request, url: URL, pathname: string): Promise<Response | null> {
+  const slugs = await loadCatalogSlugs(request);
+  if (!catalogPathShouldRedirectHome(pathname, slugs)) return null;
+  return Response.redirect(new URL('/', url), 308);
+}
+
+export default async function middleware(request: Request) {
   const url = new URL(request.url);
   const { pathname } = url;
   const host = request.headers.get('host') ?? url.host;
@@ -355,6 +384,8 @@ export default function middleware(request: Request) {
         },
       });
     }
+    const mallsGone = await catalogHomeRedirect(request, url, pathname);
+    if (mallsGone) return mallsGone;
     return next();
   }
 
@@ -382,6 +413,8 @@ export default function middleware(request: Request) {
         },
       });
     }
+    const officesGone = await catalogHomeRedirect(request, url, pathname);
+    if (officesGone) return officesGone;
     return next();
   }
 
