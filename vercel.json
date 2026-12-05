@@ -260,6 +260,28 @@
       "permanent": true
     },
     {
+      "source": "/minsk/tc/store{/}?",
+      "destination": "https://malllist.pro/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "redevelopment.pro"
+        }
+      ]
+    },
+    {
+      "source": "/minsk/tc/store/:path*",
+      "destination": "https://malllist.pro/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "redevelopment.pro"
+        }
+      ]
+    },
+    {
       "source": "/minsk/tc/:path*",
       "has": [
         {
@@ -282,6 +304,28 @@
       "permanent": true
     },
     {
+      "source": "/minsk/tc/store{/}?",
+      "destination": "https://malllist.pro/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.redevelopment.pro"
+        }
+      ]
+    },
+    {
+      "source": "/minsk/tc/store/:path*",
+      "destination": "https://malllist.pro/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.redevelopment.pro"
+        }
+      ]
+    },
+    {
       "source": "/minsk/tc/:path*",
       "has": [
         {
@@ -302,6 +346,28 @@
       ],
       "destination": "https://officelist.pro/minsk/bc",
       "permanent": true
+    },
+    {
+      "source": "/minsk/bc/depart{/}?",
+      "destination": "https://officelist.pro/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "redevelopment.pro"
+        }
+      ]
+    },
+    {
+      "source": "/minsk/bc/metodika{/}?",
+      "destination": "https://officelist.pro/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "redevelopment.pro"
+        }
+      ]
     },
     {
       "source": "/minsk/bc/:path*",
@@ -357,6 +423,28 @@
       ],
       "destination": "https://officelist.pro/minsk/bc",
       "permanent": true
+    },
+    {
+      "source": "/minsk/bc/depart{/}?",
+      "destination": "https://officelist.pro/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.redevelopment.pro"
+        }
+      ]
+    },
+    {
+      "source": "/minsk/bc/metodika{/}?",
+      "destination": "https://officelist.pro/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.redevelopment.pro"
+        }
+      ]
     },
     {
       "source": "/minsk/bc/:path*",
@@ -601,7 +689,12 @@
     },
     {
       "source": "/minsk/bcminsk/depart{/}?",
-      "destination": "https://officelist.pro/minsk/bc/depart",
+      "destination": "https://officelist.pro/",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bcminsk/metodika{/}?",
+      "destination": "https://officelist.pro/",
       "permanent": true
     },
     {
