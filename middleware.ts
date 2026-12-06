@@ -424,7 +424,7 @@ export default async function middleware(request: Request) {
   {
     const bareHost = host.replace(/^www\./, '').toLowerCase();
     if (
-      (bareHost === 'lobsters.pro' || bareHost === 'redevelopment-preview.vercel.app') &&
+      bareHost === 'lobsters.pro' &&
       (pathname === '/admin' || pathname.startsWith('/admin/'))
     ) {
       return rewrite(new URL(pathname + url.search, 'https://vibecoding-xi-ecru.vercel.app'));
