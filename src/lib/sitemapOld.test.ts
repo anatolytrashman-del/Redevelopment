@@ -129,7 +129,9 @@ describe('robots.txt платформы', () => {
     expect(platformRobots).not.toBeNull();
     const served = `${platformRobots?.[1] ?? ''}${robotsSitemapLine('redevelopment.pro')}\n`;
     expect(robots).toBe(served);
-    expect(served).toContain('Disallow: /admin\nDisallow: /pitch\nDisallow: /*/draft\n');
+    expect(served).toContain(
+      'Disallow: /admin\nDisallow: /420\nDisallow: /tasks\nDisallow: /pitch\nDisallow: /*/draft\n',
+    );
     expect(served).toContain('Sitemap: https://redevelopment.pro/sitemap.xml\n');
     expect(served).toContain('Sitemap: https://redevelopment.pro/sitemap-old-urls.xml\n');
     expect(served).toContain('Sitemap: https://redevelopment.pro/sitemap-old.xml\n');
