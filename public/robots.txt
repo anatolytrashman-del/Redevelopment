@@ -1,5 +1,7 @@
 User-agent: *
 Disallow: /admin
+Disallow: /420
+Disallow: /tasks
 Disallow: /pitch
 Disallow: /*/draft
 
