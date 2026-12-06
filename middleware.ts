@@ -418,6 +418,19 @@ export default async function middleware(request: Request) {
     return next();
   }
 
+  // lobsters.pro/admin — админка группы Lobsters: проект vibe-relocation (vibecoding-xi-ecru.vercel.app).
+  // Прокси только для lobsters.pro: у redevelopment.pro и www /admin — это своя CRM, её не трогаем.
+  // Через middleware, а не одним vercel.json: статика dist/admin/index.html в filesystem идёт раньше rewrites.
+  {
+    const bareHost = host.replace(/^www\./, '').toLowerCase();
+    if (
+      bareHost === 'lobsters.pro' &&
+      (pathname === '/admin' || pathname.startsWith('/admin/'))
+    ) {
+      return rewrite(new URL(pathname + url.search, 'https://vibecoding-xi-ecru.vercel.app'));
+    }
+  }
+
   // lobsters.pro/420 и /tasks — личный задачник: vercel.json проксирует их в проект vibe-relocation
   // (там же вход по паролю, noindex и X-Robots-Tag). Здесь только пропускаем путь мимо 404.
   {
