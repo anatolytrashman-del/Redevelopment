@@ -1863,6 +1863,26 @@
       "destination": "/minsk/bc/:slug/index.html"
     },
     {
+      "source": "/admin",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?:www\\.)?lobsters\\.pro"
+        }
+      ],
+      "destination": "https://vibecoding-xi-ecru.vercel.app/admin"
+    },
+    {
+      "source": "/admin/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?:www\\.)?lobsters\\.pro"
+        }
+      ],
+      "destination": "https://vibecoding-xi-ecru.vercel.app/admin/:path*"
+    },
+    {
       "source": "/admin/objects/(.*)",
       "destination": "/admin/objects/index.html"
     },
