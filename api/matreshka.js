@@ -56,7 +56,7 @@ function getAuthToken(req) {
   return h.startsWith('Bearer ') ? h.slice(7).trim() : '';
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     res.status(204).end();
     return;
@@ -721,3 +721,7 @@ export default async function handler(req, res) {
     return send(res, 500, { error: 'internal' });
   }
 }
+
+// Sentry: неперехваченная ошибка уходит в Sentry (api/_sentry.js), поведение функции не меняется.
+import { withSentry } from './_sentry.js';
+export default withSentry(handler);

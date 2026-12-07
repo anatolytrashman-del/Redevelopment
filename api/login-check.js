@@ -33,7 +33,7 @@ async function sbFetch(path) {
   }
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const email = String((req.method === 'POST' ? req.body?.email : req.query?.email) ?? '')
     .trim()
@@ -66,3 +66,7 @@ export default async function handler(req, res) {
     res.status(502).json({ error: 'upstream' });
   }
 }
+
+// Sentry: неперехваченная ошибка уходит в Sentry (api/_sentry.js), поведение функции не меняется.
+import { withSentry } from './_sentry.js';
+export default withSentry(handler);
