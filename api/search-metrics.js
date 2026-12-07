@@ -29,7 +29,7 @@ export async function currentMetrics({ env = process.env, fetchImpl = fetch, now
   return data;
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   if (req.method !== 'GET') return res.status(405).json({ error: 'Метод не поддерживается' });
   if (!await requireStaffAuth(req, res)) return;
@@ -39,3 +39,7 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Показатели недоступны' });
   }
 }
+
+// Sentry: неперехваченная ошибка уходит в Sentry (api/_sentry.js), поведение функции не меняется.
+import { withSentry } from './_sentry.js';
+export default withSentry(handler);

@@ -100,7 +100,7 @@ export function normalizeBreakdown(rows, key) {
     .sort((a, b) => b.pageviews - a.pageviews);
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'GET') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
@@ -173,3 +173,7 @@ export default async function handler(req, res) {
     });
   }
 }
+
+// Sentry: неперехваченная ошибка уходит в Sentry (api/_sentry.js), поведение функции не меняется.
+import { withSentry } from './_sentry.js';
+export default withSentry(handler);

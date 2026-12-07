@@ -87,7 +87,7 @@ async function uploadPdfToStorage(path, bytes) {
   return `${process.env.SUPABASE_URL}/storage/v1/object/public/object-documents/${path}`;
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
@@ -194,3 +194,7 @@ export default async function handler(req, res) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Не удалось подтвердить подписание' });
   }
 }
+
+// Sentry: неперехваченная ошибка уходит в Sentry (api/_sentry.js), поведение функции не меняется.
+import { withSentry } from './_sentry.js';
+export default withSentry(handler);

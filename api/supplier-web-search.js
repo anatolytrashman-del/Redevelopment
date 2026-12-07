@@ -42,7 +42,7 @@ import { handleUploadQuote } from './_invoiceRouting.js';
 import { recognizeInvoice } from './_invoiceRecognition.js';
 import { checkReliability, checkoKeyProblem, invalidInnReason, saveReliabilityIfNew } from './_checko.js';
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
@@ -125,3 +125,7 @@ async function handleRecognizeInvoice(req, res) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Не удалось распознать документ' });
   }
 }
+
+// Sentry: неперехваченная ошибка уходит в Sentry (api/_sentry.js), поведение функции не меняется.
+import { withSentry } from './_sentry.js';
+export default withSentry(handler);
