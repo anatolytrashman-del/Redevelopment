@@ -5,6 +5,10 @@ import './index.css'
 import App from './App.tsx'
 import { ErrorBoundary, clearCrashReloadFlag } from './components/ErrorBoundary'
 import { primeBusinessCentersFromBuild } from './lib/businessCentersApi'
+import { injectSpeedInsights } from '@vercel/speed-insights'
+
+injectSpeedInsights({ sampleRate: 0.5, framework: 'vite' })
+
 const container = document.getElementById('root')!
 
 // PAGESPEED_PLAN.md, Э7-4 (вторая половина, первая — scripts/
