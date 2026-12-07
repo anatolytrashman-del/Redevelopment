@@ -75,7 +75,7 @@ function normalizePage(raw) {
   }
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
@@ -166,3 +166,7 @@ export default async function handler(req, res) {
   }
   res.status(200).json({ ok: true, kind: 'pages', rows: out.length });
 }
+
+// Sentry: неперехваченная ошибка уходит в Sentry (api/_sentry.js), поведение функции не меняется.
+import { withSentry } from './_sentry.js';
+export default withSentry(handler);

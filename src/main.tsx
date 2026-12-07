@@ -5,7 +5,12 @@ import './index.css'
 import App from './App.tsx'
 import { ErrorBoundary, clearCrashReloadFlag } from './components/ErrorBoundary'
 import { primeBusinessCentersFromBuild } from './lib/businessCentersApi'
+import { scheduleSentry } from './lib/sentry'
+
 const container = document.getElementById('root')!
+
+// Sentry: только если в сборке есть VITE_SENTRY_DSN; грузится после загрузки страницы, в простое (src/lib/sentry.ts).
+scheduleSentry()
 
 // PAGESPEED_PLAN.md, Э7-4 (вторая половина, первая — scripts/
 // defer-entry-script.mjs). Публичные страницы приходят пререндер-снапшотом:

@@ -183,7 +183,7 @@ async function handleExchangeRate(req, res) {
   }
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method === 'POST') {
     await handleImportReviews(req, res);
     return;
@@ -194,3 +194,7 @@ export default async function handler(req, res) {
   }
   await handleExchangeRate(req, res);
 }
+
+// Sentry: неперехваченная ошибка уходит в Sentry (api/_sentry.js), поведение функции не меняется.
+import { withSentry } from './_sentry.js';
+export default withSentry(handler);
