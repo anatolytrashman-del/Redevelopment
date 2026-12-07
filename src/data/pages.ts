@@ -158,9 +158,11 @@ export const VISIBLE_PAGE_KEYS: PageKey[] = ([
 // ADMIN_PAGES и не наследует обычный pages:'all': он виден только владельцу
 // через isSuperAdminAllowed (см. Sidebar.tsx и RequireSuperAdmin в App.tsx).
 // Сентинел позволяет поставить его внутрь HR, не ослабляя модель доступа.
-export type SidebarNavigationKey = PageKey | 'staffMetrics';
+// r4sDemo — тот же приём: демо следующего этапа (Vercel r4s-admin-demo),
+// только у владельца, не в списке обычных страниц профиля.
+export type SidebarNavigationKey = PageKey | 'staffMetrics' | 'r4sDemo';
 export type SidebarEntry =
-  | { type: 'page'; key: PageKey }
+  | { type: 'page'; key: SidebarNavigationKey }
   | { type: 'group'; label: string; keys: SidebarNavigationKey[] };
 
 const FULL_SIDEBAR_LAYOUT: SidebarEntry[] = [
@@ -172,6 +174,7 @@ const FULL_SIDEBAR_LAYOUT: SidebarEntry[] = [
   { type: 'group', label: 'Финансы', keys: ['finModels', 'financing', 'transactions', 'documents'] },
   { type: 'group', label: 'Маркетинг', keys: ['landings', 'siteMetrics', 'marketOffers', 'leads'] },
   { type: 'page', key: 'settings' },
+  { type: 'page', key: 'r4sDemo' },
 ];
 
 export const SIDEBAR_LAYOUT: SidebarEntry[] = FULL_SIDEBAR_LAYOUT.flatMap((entry): SidebarEntry[] => {

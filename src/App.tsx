@@ -123,6 +123,7 @@ const MoodboardDetail = lazy(() => import('./pages/MoodboardDetail').then((m) =>
 const MeetingSummaries = lazy(() => import('./pages/MeetingSummaries').then((m) => ({ default: m.MeetingSummaries })));
 const MeetingSummaryDetail = lazy(() => import('./pages/MeetingSummaryDetail').then((m) => ({ default: m.MeetingSummaryDetail })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
+const R4sDemo = lazy(() => import('./pages/R4sDemo').then((m) => ({ default: m.R4sDemo })));
 
 // Публичная (без PasswordGate) страница для фрилансера — см. её же
 // комментарий. lazy(), а не статический импорт как у остальных публичных
@@ -678,6 +679,17 @@ export default function App() {
           }
         />
         <Route path="settings" element={<RequirePage page="settings"><Settings /></RequirePage>} />
+        {/* Демо R4S — следующий этап платформы, встраивается из
+            r4s-admin-demo.vercel.app. Не в data/pages.ts: доступ только
+            владельцу (тот же гейт, что у activity-log и metrics). */}
+        <Route
+          path="r4s-demo"
+          element={
+            <RequireSuperAdmin>
+              <R4sDemo />
+            </RequireSuperAdmin>
+          }
+        />
         <Route path="backlog" element={<RequirePage page="backlog"><Backlog /></RequirePage>} />
       </Route>
       {/* Любой нераспознанный путь (в т.ч. испорченная публичная ссылка) не должен

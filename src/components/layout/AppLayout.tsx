@@ -9,6 +9,7 @@ import { useSupplierEmailWatcher } from '../../lib/supplierEmailWatcher';
 import { useSupplierWebSearchJobWatcher } from '../../lib/supplierWebSearchJobWatcher';
 import { useSupplierEnrichmentJobWatcher } from '../../lib/supplierEnrichmentJobWatcher';
 import { ADMIN_PAGES } from '../../data/pages';
+import { R4S_DEMO_PATH, R4S_DEMO_TITLE } from '../../data/r4sDemo';
 import { useMenuCaptureReceiver } from '../../lib/menuCaptureReceiver';
 
 // index.html — общий статический файл на все роуты (публичный SPA-фолбэк),
@@ -30,6 +31,9 @@ const ADMIN_TITLE = 'Админка Redevelopment';
 // попадать в «Объекты», а не мимо, и при этом /admin/design-projects не
 // должен перехватываться более коротким соседом.
 function adminTitleFor(pathname: string): string {
+  if (pathname === R4S_DEMO_PATH || pathname.startsWith(`${R4S_DEMO_PATH}/`)) {
+    return `${R4S_DEMO_TITLE} — админка Redevelopment`;
+  }
   const page = ADMIN_PAGES.filter((p) => pathname === p.to || pathname.startsWith(`${p.to}/`)).sort(
     (a, b) => b.to.length - a.to.length,
   )[0];
