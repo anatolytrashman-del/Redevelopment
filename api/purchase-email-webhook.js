@@ -548,7 +548,7 @@ async function recognizeFromEmailBody({ emailId, offerId, orderId, subject, body
   }
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
@@ -1027,3 +1027,7 @@ export default async function handler(req, res) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Не удалось обработать письмо' });
   }
 }
+
+// Sentry: неперехваченная ошибка уходит в Sentry (api/_sentry.js), поведение функции не меняется.
+import { withSentry } from './_sentry.js';
+export default withSentry(handler);

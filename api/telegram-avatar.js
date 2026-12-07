@@ -139,7 +139,7 @@ async function handleWebhook(req, res) {
   }
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method === 'POST') {
     await handleWebhook(req, res);
     return;
@@ -194,3 +194,7 @@ export default async function handler(req, res) {
     res.status(502).json({ error: err instanceof Error ? err.message : 'Не удалось получить фото' });
   }
 }
+
+// Sentry: неперехваченная ошибка уходит в Sentry (api/_sentry.js), поведение функции не меняется.
+import { withSentry } from './_sentry.js';
+export default withSentry(handler);
