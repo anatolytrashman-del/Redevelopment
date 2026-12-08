@@ -64,17 +64,21 @@ const OLD_PATHS = [
 describe('переезд каталога БЦ на /minsk/bc', () => {
   it('301 из vercel.json ведёт туда же, куда перепись снапшотов, — одним прыжком', () => {
     for (const path of OLD_PATHS) {
-      const expected = newCatalogPath(path.slice('/minsk/bcminsk'.length).split('/'));
+      let expected = newCatalogPath(path.slice('/minsk/bcminsk'.length).split('/'));
+      // Хаб каталога на officelist.pro — «/» (главная каталога), /minsk/bc — его дубль с 308.
+      if (expected === '/minsk/bc') expected = '';
       expect(applyRedirect(path), path).toBe(expected);
       expect(applyRedirect(`${path}/`), `${path}/`).toBe(expected);
       // Цель редиректа — конечная: второго прыжка нет.
-      expect(applyRedirect(expected), expected).toBeNull();
+      if (expected !== '') expect(applyRedirect(expected), expected).toBeNull();
     }
   });
 
   it('старые /minsk/bcminsk уходят прямо на officelist.pro', () => {
     const r = redirects.find((x) => x.source === '/minsk/bcminsk{/}?');
-    expect(r?.destination).toBe('https://officelist.pro/minsk/bc');
+    // 08.12.2026: officelist.pro/minsk/bc сам отдаёт 308 на «/» (middleware), поэтому
+    // хаб /minsk/bcminsk ведёт одним 308 сразу на корень officelist.pro.
+    expect(r?.destination).toBe('https://officelist.pro/');
   });
 
   it('слитая карточка ведёт на итоговую одним прыжком', () => {
