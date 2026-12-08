@@ -16,7 +16,8 @@ function compile(source) {
   const pattern = source
     .replace(/\{\/\}\?$/, '(?:/)?')
     .replace(/\/:(\w+)\*/g, '(?:/(?<$1>[^/]+(?:/[^/]+)*))?') // как у Vercel: хвостовой слэш `:path*` не съедает
-    .replace(/:(\w+)/g, '(?<$1>[^/]+)');
+    // `(?:` — незахватывающая группа внутри regex, а не параметр `:name`.
+    .replace(/(?<!\?):(\w+)/g, '(?<$1>[^/]+)');
   return new RegExp(`^${pattern}$`);
 }
 

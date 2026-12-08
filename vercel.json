@@ -304,7 +304,7 @@
       "permanent": true
     },
     {
-      "source": "/minsk/bc/((?!(depart|metodika)/?$).*)",
+      "source": "/minsk/bc/((?!(?:depart|metodika)/?$).*)",
       "has": [
         {
           "type": "host",
@@ -359,7 +359,7 @@
       "permanent": true
     },
     {
-      "source": "/minsk/bc/((?!(depart|metodika)/?$).*)",
+      "source": "/minsk/bc/((?!(?:depart|metodika)/?$).*)",
       "has": [
         {
           "type": "host",
@@ -1485,7 +1485,7 @@
       "permanent": true
     },
     {
-      "source": "/minsk/bcminsk/((?!(depart|metodika)/?$).*?){/}?",
+      "source": "/minsk/bcminsk/((?!(?:depart|metodika)/?$).*?){/}?",
       "destination": "/minsk/bc/$1",
       "permanent": true
     },

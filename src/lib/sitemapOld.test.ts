@@ -43,7 +43,14 @@ function vercelSourceRegex(source: string): RegExp {
       }
     }
     if (source[i] === '(') {
-      const end = source.indexOf(')', i);
+      // Группа целиком, с учётом вложенных скобок: ((?!(?:depart|metodika)/?$).*)
+      let depth = 0;
+      let end = i;
+      for (; end < source.length; end++) {
+        if (source[end] === '\\') { end++; continue; }
+        if (source[end] === '(') depth++;
+        else if (source[end] === ')') { depth--; if (depth === 0) break; }
+      }
       out += source.slice(i, end + 1);
       i = end + 1;
       continue;
@@ -170,7 +177,7 @@ describe('308 каталогов не задевают sitemap-old и robots', (
     const bc = redirects.find(
       (rule) =>
         // depart/metodika исключены: их решает middleware (410).
-        rule.source === '/minsk/bc/((?!(depart|metodika)/?$).*)' &&
+        rule.source === '/minsk/bc/((?!(?:depart|metodika)/?$).*)' &&
         rule.has?.some((item) => item.type === 'host' && item.value === 'redevelopment.pro'),
     );
     expect(tc).toMatchObject({
