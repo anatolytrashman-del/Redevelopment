@@ -61,6 +61,7 @@ import {
 } from '../lib/businessCenterHubs';
 import { BUSINESS_CENTER_CLASSES, RETAIL_FORMATS, type BusinessCenter } from '../data/businessCenters';
 import { CATALOG_VOCABULARY, catalogHomePath, kindOf, useCatalogKind, type CatalogKind } from '../lib/catalogKind';
+import { catalogSiteOrigin } from '../lib/sites';
 import { fetchBusinessCenters, snapshotBusinessCenters } from '../lib/businessCentersApi';
 import { CatalogTopNav } from '../components/businessCenters/CatalogTopNav';
 import { fetchLatestMarketSnapshots, peekLatestMarketSnapshots } from '../lib/marketSnapshotsApi';
@@ -1104,22 +1105,26 @@ export function BusinessCentersMinskPage({ underConstruction = false }: { underC
             hubBaseTitle,
           ].find(fitsSerpTitle) ?? hubBaseTitle);
     const hubDescription = businessCenterHubDescription(hubSubject, hubCount, V.kind);
+    // canonical/og:url хаба — на домене своего каталога (malllist.pro / officelist.pro).
+    // Раньше тут стоял redevelopment.pro: после гидрации canonical хабов уезжал на
+    // старый домен, который отвечает 308 обратно.
+    const hubOrigin = catalogSiteOrigin(V.kind);
     const hubUrl = displayHubUrl
-      ? `https://redevelopment.pro${displayHubUrl}`
+      ? `${hubOrigin}${displayHubUrl}`
       : underConstruction
       ? `${V.siteUrl}/new`
       : metroFilter
-        ? `https://redevelopment.pro${metroHubUrl(metroFilter, V.basePath) ?? ''}`
+        ? `${hubOrigin}${metroHubUrl(metroFilter, V.basePath) ?? ''}`
         : streetFilter
-          ? `https://redevelopment.pro${streetHubUrl(streetFilter, V.basePath) ?? ''}`
+          ? `${hubOrigin}${streetHubUrl(streetFilter, V.basePath) ?? ''}`
           : classFilter && districtFilter
-        ? `https://redevelopment.pro${classDistrictHubUrl(classFilter, districtFilter) ?? ''}`
+        ? `${hubOrigin}${classDistrictHubUrl(classFilter, districtFilter) ?? ''}`
         : classFilter
-          ? `https://redevelopment.pro${classHubUrl(classFilter)}`
+          ? `${hubOrigin}${classHubUrl(classFilter)}`
           : districtFilter
-            ? `https://redevelopment.pro${districtHubUrl(districtFilter, V.basePath) ?? ''}`
+            ? `${hubOrigin}${districtHubUrl(districtFilter, V.basePath) ?? ''}`
             : microdistrictFilter
-              ? `https://redevelopment.pro${microdistrictHubUrl(microdistrictFilter, V.basePath) ?? ''}`
+              ? `${hubOrigin}${microdistrictHubUrl(microdistrictFilter, V.basePath) ?? ''}`
               : isCatalogDomainRoot()
                 ? `${V.siteUrl.replace(/^(https?:\/\/[^/]+).*$/, '$1')}/`
                 : V.siteUrl;
