@@ -209,7 +209,7 @@ describe('308 каталогов не задевают sitemap-old и robots', (
       (rule) =>
         // 08.12.2026: www→apex на www.redevelopment.pro пропускает store/depart/metodika —
         // их одним 308 на malllist/officelist решает middleware.
-        rule.source === '/(?!minsk/tc/store(?:/|$)|minsk/(?:bc|bcminsk)/(?:depart|metodika)/?$)(.*)' &&
+        rule.source === '/((?!minsk/tc/store(?:/|$)|minsk/(?:bc|bcminsk)/(?:depart|metodika)/?$).*)' &&
         rule.has?.some((item) => item.type === 'host' && item.value === 'www.redevelopment.pro'),
     );
     expect(wwwApex).toMatchObject({
