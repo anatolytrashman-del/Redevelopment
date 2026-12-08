@@ -9,6 +9,7 @@ import {
   streetHubUrl,
 } from './businessCenterHubs';
 import { METRO_LINE_DOT_CLASS, MINSK_METRO_LINES } from './businessCenterCatalogFilter';
+import { catalogHomePath } from './catalogKind';
 
 // Оси каталога БЦ (класс / район / микрорайон / метро / улица / статус) и
 // подсчёт зданий по каждой. Раньше это жило прямо в CatalogSlicesBlock.tsx,
@@ -188,6 +189,6 @@ export function statusSlices(centers: BusinessCenter[]): CatalogSlice[] {
       count: underConstruction,
     });
   }
-  slices.push({ key: 'all', label: 'Весь каталог', url: '/minsk/bc', count: centers.length });
+  slices.push({ key: 'all', label: 'Весь каталог', url: catalogHomePath('bc'), count: centers.length });
   return slices;
 }

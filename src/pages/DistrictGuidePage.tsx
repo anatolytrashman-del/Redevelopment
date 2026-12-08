@@ -61,6 +61,7 @@ import { CookieFooterLinks } from '../components/layout/CookieFooterLinks';
 import { fetchBusinessCenters } from '../lib/businessCentersApi';
 import type { BusinessCenter } from '../data/businessCenters';
 import { absolutePublicUrl, catalogSiteUrl, platformOrigin } from '../lib/sites';
+import { minskHubPath } from '../lib/catalogKind';
 import { HeroImageSlider } from '../components/objects/HeroImageSlider';
 import { FaqAccordion } from '../components/ui/FaqAccordion';
 import type { FaqItem } from '../components/ui/FaqAccordion';
@@ -1684,7 +1685,7 @@ export function DistrictGuidePage() {
             p-6 везде без урезанных мобильных gap-4/p-4 из более ранних
             заходов — если «Ключевые цифры» уедет за экран, это ожидаемо
             и хорошо. */}
-        <Link to="/minsk" className="text-base font-extrabold tracking-wide text-ink sm:hidden">
+        <Link to={minskHubPath()} className="text-base font-extrabold tracking-wide text-ink sm:hidden">
           <span className="font-black text-primary">RED</span>EVELOPMENT
         </Link>
         {/* Единая liquid-glass подложка под заголовком/подзаголовком и фото —

@@ -26,6 +26,16 @@ export function catalogHomePath(kind: CatalogKind): string {
   return kind === 'tc' ? '/minsk/tc' : '/minsk/bc';
 }
 
+/**
+ * Ссылка логотипа REDEVELOPMENT на странице раздела (/minsk/minsk-mir). На
+ * платформе — хаб /minsk, а на malllist.pro и officelist.pro /minsk отдаёт 308
+ * на «/», поэтому логотип ведёт сразу на главную каталога.
+ */
+export function minskHubPath(): string {
+  const mode = deployedSiteMode();
+  return mode === 'malls' || mode === 'offices' ? '/' : '/minsk';
+}
+
 export type CatalogKind = 'bc' | 'tc';
 
 export interface CatalogVocabulary {

@@ -34,6 +34,7 @@ import {
   TENANT_GLOSSARY,
 } from '../data/businessCenterGuideContent';
 import { CatalogBreadcrumbLead } from '../components/businessCenters/CatalogBreadcrumbLead';
+import { catalogHomePath } from '../lib/catalogKind';
 
 // Справочник по рынку бизнес-центров Минска (владелец, 2026-09-22: «"Как
 // устроен рынок бизнес-центров в Минске" — на главной мне это не нужно» →
@@ -265,7 +266,7 @@ export function BusinessCentersGuidePage() {
             {total > 0 ? ` из ${total} ${pluralRu(total, 'здания', 'зданий', 'зданий')}` : ''} и по
             объявлениям с Kufar, Realt и Domovita
             {period ? `, ставки — на ${period}` : ''}. Сами здания с фильтрами, картой и ставками — в{' '}
-            <Link to="/minsk/bc" className="font-semibold text-primary-hover hover:underline">
+            <Link to={catalogHomePath('bc')} className="font-semibold text-primary-hover hover:underline">
               каталоге бизнес-центров
             </Link>
             .
@@ -641,7 +642,7 @@ export function BusinessCentersGuidePage() {
           <h2 className="text-lg font-bold text-ink">Ещё по бизнес-центрам Минска</h2>
           <ul className="flex flex-col gap-2 text-sm">
             <li>
-              <Link to="/minsk/bc" className="flex items-center gap-2 font-semibold text-ink hover:text-primary-hover">
+              <Link to={catalogHomePath('bc')} className="flex items-center gap-2 font-semibold text-ink hover:text-primary-hover">
                 <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
                 Каталог бизнес-центров Минска
               </Link>

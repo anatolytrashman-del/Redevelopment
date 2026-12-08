@@ -176,7 +176,7 @@
       ]
     },
     {
-      "source": "/minsk/tc/store/(.*)",
+      "source": "/minsk/tc/store/((?!(?:a-studio|a4|abc|alangik|alfa-vyruchka|ali-aserina|altin-baklava|aqua-tech|art-dekor-tsvety|aura-drayv|avtograd-17|avtomat-detskih-igrushek|ay-mam|aysha|babahnem-by|bam-servis-garant|belavia|bella-italia|belorusskie-dizaynery|belwest|bufet-maksi-bis|bylectrica|calliope|cavaler|chai-eco|chaynaya-plantatsiya|cilek|cinnabon|clubmen-shop|coswick-vudlayn-parketm|denim|detskie-igrushki-i-igry|detstvo-v-luxe-by|di-permanent|drop|dveri-estet|eda|eliz|europotolok|evro-spetsodezhda|finansi-by|fog-vape-and-hookah|frantishka|gamespot|gaspadynya|gpsnavi-by|home-fashion|hotfix-soffee|interer|iziskins|klinchip|kobrinskoe-morozhenoe|kolgotki-i-chulki|kuhni-zov-stil-hauz|lady-shoes|left-and-right|legenda|lego|love-weekend|magazin-vozdushnyh-sharov|mangal-house|masstige|masterskaya-po-podgonke-shveynyh-izdeliy|mgstore-by|million-podarkov|mozza|mreo-gai-guvd-mingorispolkoma|nail-secret-studio|narcos|nartsiss|nelva|next|npm-cosmetology|obsluzhivanie-akvariumov-v-minske|ochkarik|odno-okno-administratsii-pervomayskogo-rayona-g-minska|ofiston-market|okey|oki-by|okun|opra|orbita|ossa-kozma|ostrov|ozz|panamera-grupp|parler|partsmarket-by|pervomayskiy-rayon-g-minska|pink|planeta-tsvetov|pon-pushka|poteshki-by|primula|prodoner|promsnab-plast|provape|ramonak|remont-telefonov|rocket-print|rybachte-s-nami|sela|selivan-coffee|sportmaster)$).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

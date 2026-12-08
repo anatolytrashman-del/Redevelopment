@@ -298,13 +298,15 @@ function tradeCenterUrls() {
   const tcFilters = existsSync(filtersPath) ? (JSON.parse(readFileSync(filtersPath, 'utf8')).rows ?? null) : null;
   // /store/* не кладём в sitemap: ~7k бренд-подборок съели crawl budget
   // карточек ТЦ (владелец, 2026-10-07). Страницы живут для людей, в индексе —
-  // noindex (см. BusinessCentersMinskPage + SEO-шеллы).
+  // noindex (см. BusinessCentersMinskPage + SEO-шеллы). Исключение —
+  // indexableStores: бренды со старыми адресами в выдаче Google (sportmaster, sela…).
   return tradeCenterPaths(Array.isArray(rows) ? rows : [], {
     districtSlugs: DISTRICT_SLUGS,
     metroSlugs: METRO_HUB_SLUG_BY_STATION,
     metroMaxDistance: METRO_HUB_MAX_DISTANCE_M,
     tcFilters,
     includeStores: false,
+    indexableStores: true,
   }).map((path) => absoluteUrlForPath(`/${path}`.replace(/^\/\//, '/')));
 }
 
