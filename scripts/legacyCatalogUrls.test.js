@@ -28,6 +28,7 @@ function applyRedirect(path) {
     // путь, абсолютный URL) — сравниваем путь, домен проверяет отдельный тест ниже.
     return r.destination
       .replace(/:(\w+)\*?/g, (_s, name) => m.groups?.[name] ?? '')
+      .replace(/\$(\d)/g, (_s, n) => m[Number(n)] ?? '') // группы-скобки в source, напр. /minsk/bcminsk/((?!…)…) → $1
       .replace(/^https:\/\/officelist\.pro(?=\/)/, '')
       .replace(/\/$/, '');
   }
