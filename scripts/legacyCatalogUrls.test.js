@@ -16,7 +16,8 @@ function compile(source) {
   const pattern = source
     .replace(/\{\/\}\?$/, '(?:/)?')
     .replace(/\/:(\w+)\*/g, '(?:/(?<$1>[^/]+(?:/[^/]+)*))?') // как у Vercel: хвостовой слэш `:path*` не съедает
-    .replace(/:(\w+)/g, '(?<$1>[^/]+)');
+    // `(?:` — незахватывающая группа внутри regex, а не параметр `:name`.
+    .replace(/(?<!\?):(\w+)/g, '(?<$1>[^/]+)');
   return new RegExp(`^${pattern}$`);
 }
 
@@ -28,6 +29,7 @@ function applyRedirect(path) {
     // путь, абсолютный URL) — сравниваем путь, домен проверяет отдельный тест ниже.
     return r.destination
       .replace(/:(\w+)\*?/g, (_s, name) => m.groups?.[name] ?? '')
+      .replace(/\$(\d)/g, (_s, n) => m[Number(n)] ?? '') // группы-скобки в source, напр. /minsk/bcminsk/((?!…)…) → $1
       .replace(/^https:\/\/officelist\.pro(?=\/)/, '')
       .replace(/\/$/, '');
   }

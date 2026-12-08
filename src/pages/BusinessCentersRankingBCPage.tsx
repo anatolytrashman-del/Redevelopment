@@ -28,6 +28,7 @@ import { CatalogMap } from '../components/businessCenters/CatalogMap';
 import { SourcesTrademarkNote } from '../components/businessCenters/SourcesTrademarkNote';
 import { nearestMetroStation } from '../lib/metroStations';
 import { FaqAccordion } from '../components/ui/FaqAccordion';
+import { CatalogBreadcrumbLead } from '../components/businessCenters/CatalogBreadcrumbLead';
 
 const DATE_PUBLISHED = '2026-09-22';
 const PAGE_URL = `${catalogSiteUrl('bc')}/rating/class-b-c`;
@@ -205,13 +206,7 @@ export function BusinessCentersRankingBCPage() {
 
       <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:px-8">
         <nav aria-label="Хлебные крошки" className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
-          <Link to="/minsk" className="hover:text-ink">
-            Минск
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link to="/minsk/bc" className="hover:text-ink">
-            Бизнес-центры
-          </Link>
+          <CatalogBreadcrumbLead catalog="bc" />
           <span aria-hidden="true">/</span>
           <span className="text-ink">{PAGE_H1}</span>
         </nav>
