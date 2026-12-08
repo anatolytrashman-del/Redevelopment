@@ -26,6 +26,7 @@ import { SourcesTrademarkNote } from '../components/businessCenters/SourcesTrade
 import { nearestMetroStation } from '../lib/metroStations';
 import { FaqAccordion } from '../components/ui/FaqAccordion';
 import { CatalogBreadcrumbLead } from '../components/businessCenters/CatalogBreadcrumbLead';
+import { catalogHomePath } from '../lib/catalogKind';
 
 const DATE_PUBLISHED = '2026-09-22';
 const PAGE_URL = `${catalogSiteUrl('bc')}/rating/affordable`;
@@ -280,7 +281,7 @@ export function BusinessCentersAffordablePage() {
           <h2 className="text-lg font-bold text-ink">Ещё по бизнес-центрам Минска</h2>
           <ul className="flex flex-col gap-2 text-sm">
             <li>
-              <Link to="/minsk/bc" className="flex items-center gap-2 text-ink hover:text-primary-hover">
+              <Link to={catalogHomePath('bc')} className="flex items-center gap-2 text-ink hover:text-primary-hover">
                 <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
                 Полный каталог бизнес-центров Минска
               </Link>

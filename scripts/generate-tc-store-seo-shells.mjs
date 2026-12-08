@@ -8,7 +8,7 @@
 // содержимое #root.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { collectTcStoreHubs } from './_tcPaths.mjs';
+import { collectTcStoreHubs, TC_INDEXABLE_STORE_SLUGS } from './_tcPaths.mjs';
 import { catalogOrigin, DEPLOYED_SITE_MODE, REDIRECT_MALLS_ENABLED } from './domainSplit.mjs';
 
 // На платформе после переезда ТЦ шеллы /minsk/tc/store/* не кладём в dist —
@@ -99,7 +99,8 @@ function buildShell(template, { slug, label, count }) {
       .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${escapeAttr(title)}$2`)
       .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${escapeAttr(description)}$2`)
       .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${escapeAttr(url)}$2`)
-      .replace(/(<meta name="robots" content=")[^"]*(")/, '$1noindex, follow$2')
+      // Бренды из TC_INDEXABLE_STORE_SLUGS открыты для индекса (SEO-пачка 2).
+      .replace(/(<meta name="robots" content=")[^"]*(")/, TC_INDEXABLE_STORE_SLUGS.has(slug) ? '$1index, follow$2' : '$1noindex, follow$2')
       // RealEstateListing из index.html — про Red One, на подборке магазина не нужен.
       .replace(
         /(<script type="application\/ld\+json" id="object-json-ld">)[\s\S]*?(<\/script>)/,

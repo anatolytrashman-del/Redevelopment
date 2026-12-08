@@ -80,6 +80,7 @@ import {
   tcParkingShort,
   tcParkingSpaces,
 } from '../lib/tradeCenterHero';
+import { telephoneFromText } from '../lib/tradeCenterPhone';
 import { SourcesTrademarkNote } from '../components/businessCenters/SourcesTrademarkNote';
 import { CookieFooterLinks } from '../components/layout/CookieFooterLinks';
 import {
@@ -2300,6 +2301,7 @@ export function BusinessCenterDetailPage({ ownerMode = false }: { ownerMode?: bo
         openingHoursSpecification: openingHoursSpecificationFromText(
           pickMainHoursZone(center.retailInfo?.hours ?? [])?.value,
         ),
+        telephone: telephoneFromText(center.developerInfo?.phone),
       });
       return () => setPlaceJsonLd(null);
     }

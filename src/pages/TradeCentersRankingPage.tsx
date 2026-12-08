@@ -31,6 +31,7 @@ import { EMPTY_OFFER_INDEX } from '../lib/businessCenterCatalogFilter';
 import { tcTopicHubUrl, TC_TOPIC_HUBS } from '../lib/tradeCenterHubs';
 import { loadYandexCardRatings, peekYandexCardRatings, type YandexCardRatingIndex } from '../lib/yandexCardsApi';
 import { CatalogBreadcrumbLead } from '../components/businessCenters/CatalogBreadcrumbLead';
+import { catalogHomePath } from '../lib/catalogKind';
 
 const DATE_PUBLISHED = '2026-10-04';
 const PAGE_URL = `${catalogSiteUrl('tc')}/rating`;
@@ -260,7 +261,7 @@ export function TradeCentersRankingPage() {
           <h2 className="text-lg font-bold text-ink">Ещё по торговым центрам Минска</h2>
           <ul className="flex flex-col gap-2 text-sm">
             <li>
-              <Link to="/minsk/tc" className="flex items-center gap-2 text-ink hover:text-primary-hover">
+              <Link to={catalogHomePath('tc')} className="flex items-center gap-2 text-ink hover:text-primary-hover">
                 <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
                 Полный каталог торговых центров Минска
               </Link>

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error — скрипт сборки без типов
 import { collectTcStoreHubs as collectTcStoreHubsScript, collectTcStoreSlugs, slugifyTcBrand as scriptSlugify, TC_STORE_HUB_MIN_CENTERS as SCRIPT_STORE_MIN, tradeCenterPaths } from '../../scripts/_tcPaths.mjs';
@@ -5,11 +6,14 @@ import { buildTcFilterEntry, slugifyTcBrand, type TcFilterSource } from './trade
 import {
   collectTcStoreHubs,
   isLegacyWithBrandSlug,
+  isTcStoreHubIndexable,
   makeTcStoreHub,
   matchesTcStoreHub,
+  TC_INDEXABLE_STORE_SLUGS,
   TC_STORE_HUB_MIN_CENTERS,
   tcStoreHubUrl,
 } from './tradeCenterStoreHubs';
+import { RETIRED_TC_STORE_SLUGS } from './catalogGone';
 import type { BusinessCenter } from '../data/businessCenters';
 
 function tc(over: Partial<BusinessCenter> & { slug: string }): BusinessCenter {
@@ -183,5 +187,51 @@ describe('/minsk/tc/store', () => {
       includeStores: true,
     });
     expect(withStores).toContain('minsk/tc/store/zara');
+  });
+
+  it('sitemap: indexableStores добавляет только открытые для индекса бренды', () => {
+    const filters = {
+      a: { ...empty, brands: ['Sportmaster', 'Zara'] },
+      b: { ...empty, brands: ['Sportmaster', 'Zara'] },
+    };
+    const rows = [
+      { slug: 'a', status: 'built', address: 'г. Минск', district: 'Центральный', nearest_metro_stations: [] },
+      { slug: 'b', status: 'built', address: 'г. Минск', district: 'Центральный', nearest_metro_stations: [] },
+    ];
+    const opts = { districtSlugs: { Центральный: 'centralny' }, metroSlugs: {}, metroMaxDistance: 800, tcFilters: filters };
+    const paths = tradeCenterPaths(rows, { ...opts, indexableStores: true });
+    expect(paths).toContain('minsk/tc/store/sportmaster');
+    expect(paths).not.toContain('minsk/tc/store/zara');
+  });
+});
+
+describe('подборки магазинов, открытые для индекса', () => {
+  const slugs = [...TC_INDEXABLE_STORE_SLUGS];
+
+  it('sportmaster и sela открыты, прочие закрыты', () => {
+    expect(isTcStoreHubIndexable('sportmaster')).toBe(true);
+    expect(isTcStoreHubIndexable('sela')).toBe(true);
+    expect(isTcStoreHubIndexable('zara')).toBe(false);
+  });
+
+  it('в списке нет мусорных брендов и дублей, slug в нижнем регистре', () => {
+    expect(slugs.length).toBeGreaterThan(50);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const slug of slugs) {
+      expect(slug).toMatch(/^[a-z0-9-]+$/);
+      expect(RETIRED_TC_STORE_SLUGS.has(slug)).toBe(false);
+    }
+  });
+
+  it('vercel.json: X-Robots-Tag noindex на /minsk/tc/store/* исключает ровно эти slug', () => {
+    const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8')) as {
+      headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    };
+    const rule = vercel.headers.find((h) => h.source.startsWith('/minsk/tc/store/'));
+    expect(rule).toBeDefined();
+    expect(rule!.headers).toEqual([{ key: 'X-Robots-Tag', value: 'noindex, follow' }]);
+    const m = rule!.source.match(/^\/minsk\/tc\/store\/\(\(\?!\(\?:([^)]*)\)\$\)\.\*\)$/);
+    expect(m).not.toBeNull();
+    expect(m![1].split('|').sort()).toEqual([...slugs].sort());
   });
 });

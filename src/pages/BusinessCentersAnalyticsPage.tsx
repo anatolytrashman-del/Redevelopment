@@ -50,6 +50,7 @@ import { FaqAccordion } from '../components/ui/FaqAccordion';
 import { SourcesTrademarkNote } from '../components/businessCenters/SourcesTrademarkNote';
 import { pluralRu } from '../lib/pluralRu';
 import { CatalogBreadcrumbLead } from '../components/businessCenters/CatalogBreadcrumbLead';
+import { catalogHomePath } from '../lib/catalogKind';
 
 // Аналитика КАТАЛОГА бизнес-центров Минска — отдельная страница (владелец,
 // 2026-09-22): эти же блоки раньше стояли ПОД результатами каталога
@@ -660,7 +661,7 @@ export function BusinessCentersAnalyticsPage() {
           <h2 className="text-lg font-bold text-ink">Ещё по бизнес-центрам Минска</h2>
           <ul className="flex flex-col gap-2 text-sm">
             <li>
-              <Link to="/minsk/bc" className="flex items-center gap-2 font-semibold text-ink hover:text-primary-hover">
+              <Link to={catalogHomePath('bc')} className="flex items-center gap-2 font-semibold text-ink hover:text-primary-hover">
                 <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
                 Полный каталог бизнес-центров Минска
               </Link>

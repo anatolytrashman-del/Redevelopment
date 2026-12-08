@@ -16,6 +16,13 @@
 // matchesTcTopicHub в src/lib/tradeCenterHubs.ts. Магазины — /minsk/tc/store/*
 // (близнец collectTcStoreHubs в tradeCenterStoreHubs.ts). Часть матчей читает
 // tcFilters (выжимка /data/tc-filters.json).
+import { readFileSync } from 'node:fs';
+
+/** Подборки магазинов, открытые для индекса (близнец TC_INDEXABLE_STORE_SLUGS в src/lib/tradeCenterStoreHubs.ts). */
+export const TC_INDEXABLE_STORE_SLUGS = new Set(
+  JSON.parse(readFileSync(new URL('../src/data/tc-indexable-store-slugs.json', import.meta.url), 'utf8')).slugs,
+);
+
 export const TC_FORMAT_HUB_VALUES = {
   markets: ['рынок'],
   furniture: ['мебельный центр'],
@@ -402,10 +409,13 @@ function formatHubMinCenters(slug) {
  * карточки ТЦ почти не индексировались. Страницы store остаются на сайте
  * (люди, внутренние ссылки), но в noindex + вне sitemap. SEO-шеллы с
  * title/description/h1 и robots=noindex — generate-tc-store-seo-shells.mjs.
+ * indexableStores — только подборки из TC_INDEXABLE_STORE_SLUGS (у их старых
+ * адресов были показы в Google, SEO-пачка 2 от 08.12.2026): они открыты для
+ * индекса и идут в sitemap. Пререндер их по-прежнему не берёт.
  */
 export function tradeCenterPaths(
   rows,
-  { districtSlugs, metroSlugs, metroMaxDistance, tcFilters = null, includeStores = false } = {},
+  { districtSlugs, metroSlugs, metroMaxDistance, tcFilters = null, includeStores = false, indexableStores = false } = {},
 ) {
   const cards = [];
   const formatCounts = {};
@@ -428,7 +438,11 @@ export function tradeCenterPaths(
       if (slug && typeof s.distanceMeters === 'number' && s.distanceMeters <= metroMaxDistance) stations.add(slug);
     }
   }
-  const storeSlugs = includeStores ? collectTcStoreSlugs(rows, tcFilters) : [];
+  const storeSlugs = includeStores
+    ? collectTcStoreSlugs(rows, tcFilters)
+    : indexableStores
+      ? collectTcStoreSlugs(rows, tcFilters).filter((slug) => TC_INDEXABLE_STORE_SLUGS.has(slug))
+      : [];
   return [
     'minsk/tc',
     'minsk/tc/rating',
