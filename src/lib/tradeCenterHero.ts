@@ -520,3 +520,107 @@ export function tcFitPoints(info: RetailInfo | null, params: {
   const loses = points.filter((p) => p.side === 'lose').slice(0, 3);
   return [...wins, ...loses];
 }
+
+/**
+ * openingHoursSpecification для JSON-LD ShoppingCenter (SEO-аудит 08.12.2026, P3).
+ * Разбирает только однозначные записи «дни недели + один интервал времени».
+ * Всё, что сложнее (сезонные режимы, праздники, «как правило», несколько
+ * интервалов), не размечаем — лучше без разметки, чем с неверной.
+ */
+export interface OpeningHoursSpecification {
+  '@type': 'OpeningHoursSpecification';
+  dayOfWeek: string[];
+  opens: string;
+  closes: string;
+}
+
+const SCHEMA_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const DAY_INDEX: Record<string, number> = {
+  пн: 0, понедельник: 0,
+  вт: 1, вторник: 1,
+  ср: 2, среда: 2,
+  чт: 3, четверг: 3,
+  пт: 4, пятница: 4,
+  сб: 5, суббота: 5,
+  вс: 6, воскресенье: 6,
+};
+const DAY_WORD = '(?:понедельник|вторник|среда|четверг|пятница|суббота|воскресенье|пн|вт|ср|чт|пт|сб|вс)';
+const CLAUSE_RE = new RegExp(
+  `^(?:(${DAY_WORD})\\s*[–—-]\\s*(${DAY_WORD})|(${DAY_WORD}))?\\s*(\\d{1,2}):(\\d{2})\\s*[–—-]\\s*(\\d{1,2}):(\\d{2})$`,
+  'iu',
+);
+
+function hhmm(h: string, m: string): string | null {
+  const hh = Number(h);
+  const mm = Number(m);
+  if (hh > 24 || mm > 59) return null;
+  if (hh === 24 && mm !== 0) return null;
+  return `${String(hh).padStart(2, '0')}:${m}`;
+}
+
+function daysBetween(from: number, to: number): number[] {
+  const out: number[] = [];
+  let i = from;
+  for (let guard = 0; guard < 7; guard++) {
+    out.push(i);
+    if (i === to) break;
+    i = (i + 1) % 7;
+  }
+  return out;
+}
+
+export function openingHoursSpecificationFromText(value: string | null | undefined): OpeningHoursSpecification[] | null {
+  if (!value) return null;
+  let text = value.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (/праздн|сезон|мая|октябр|ноябр|апрел|как правило|обед|перерыв/iu.test(text)) return null;
+  if (/круглосуточно/iu.test(text)) {
+    if (!/^(?:ежедневно,?\s*)?круглосуточно$/iu.test(text)) return null;
+    return [{ '@type': 'OpeningHoursSpecification', dayOfWeek: [...SCHEMA_DAYS], opens: '00:00', closes: '23:59' }];
+  }
+  // Служебные хвосты, которые не меняют график.
+  text = text
+    .replace(/,?\s*без выходных/giu, '')
+    .replace(/^ежедневно,?\s*/iu, '')
+    .trim();
+  const clauses = text
+    .split(/\s*[,;]\s*/u)
+    .map((c) => c.trim())
+    .filter(Boolean)
+    .filter((c) => !new RegExp(`^(?:${DAY_WORD})\\s*[–—-]?\\s*выходн(?:ой|ые|ых)$`, 'iu').test(c));
+  if (clauses.length === 0) return null;
+
+  const bySchedule = new Map<string, Set<number>>();
+  const usedDays = new Set<number>();
+  for (const clause of clauses) {
+    const m = clause.match(CLAUSE_RE);
+    if (!m) return null;
+    const opens = hhmm(m[4], m[5]);
+    const closes = hhmm(m[6], m[7]);
+    if (!opens || !closes) return null;
+    let days: number[];
+    if (m[1] && m[2]) days = daysBetween(DAY_INDEX[m[1].toLowerCase()], DAY_INDEX[m[2].toLowerCase()]);
+    else if (m[3]) days = [DAY_INDEX[m[3].toLowerCase()]];
+    else {
+      // Без указания дней — только если это единственная часть: ежедневно.
+      if (clauses.length !== 1) return null;
+      days = [0, 1, 2, 3, 4, 5, 6];
+    }
+    for (const d of days) {
+      if (usedDays.has(d)) return null;
+      usedDays.add(d);
+    }
+    const key = `${opens}|${closes}`;
+    const set = bySchedule.get(key) ?? new Set<number>();
+    days.forEach((d) => set.add(d));
+    bySchedule.set(key, set);
+  }
+  return [...bySchedule.entries()].map(([key, days]) => {
+    const [opens, closes] = key.split('|');
+    return {
+      '@type': 'OpeningHoursSpecification' as const,
+      dayOfWeek: [...days].sort((a, b) => a - b).map((d) => SCHEMA_DAYS[d]),
+      opens,
+      closes,
+    };
+  });
+}

@@ -34,12 +34,114 @@ function* htmlFiles(dir) {
   }
 }
 
+/**
+ * Пост-обработка скопированных с прода снапшотов (SEO-аудит 08.12.2026).
+ * Раздел БЦ на officelist в быстром режиме пререндера копируется с прода,
+ * поэтому правки React-кода (title, крошки) туда не попадают. Здесь —
+ * те же правки прямо в готовом HTML каталожных сборок.
+ */
+const CATALOG_ORIGIN = DEPLOYED_SITE_MODE === 'malls' ? MALLS_ORIGIN : DEPLOYED_SITE_MODE === 'offices' ? OFFICES_ORIGIN : null;
+
+function escapeHtml(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** «БЦ X — независимый обзор [| и арендные ставки] | ноябрь 2026» → «БЦ X, Минск: аренда офисов, цены, отзывы». */
+export function rewriteBcCardTitle(html, relPath) {
+  const m = relPath.match(/^minsk\/bc\/([^/]+)\/index\.html$/);
+  if (!m) return html;
+  const sections = new Set(['new', 'rating', 'guide', 'analytics', 'class', 'district', 'area', 'metro', 'street']);
+  if (sections.has(m[1])) return html;
+  const titleMatch = html.match(/<title>([^<]*)<\/title>/);
+  if (!titleMatch) return html;
+  const oldTitle = titleMatch[1];
+  const parsed = oldTitle.match(/^(.*?) — независимый обзор(?: и арендные ставки)? \| [а-яё]+ \d{4}$/iu);
+  if (!parsed) return html;
+  let name = parsed[1].trim();
+  if (!/^БЦ(?![\p{L}])/u.test(name)) name = `БЦ ${name}`;
+  const next = `${name}, Минск: аренда офисов, цены, отзывы`;
+  const escOld = escapeHtml(oldTitle);
+  const escNext = escapeHtml(next);
+  return html
+    .replace(`<title>${oldTitle}</title>`, `<title>${escNext}</title>`)
+    .replaceAll(`content="${escOld}"`, `content="${escNext}"`);
+}
+
+/** Крошки на каталогах: без уровня /minsk, корень каталога → «/». */
+export function rewriteCatalogBreadcrumbs(html) {
+  if (!CATALOG_ORIGIN) return html;
+  const origin = CATALOG_ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // JSON-LD
+  html = html.replace(
+    /(<script type="application\/ld\+json" id="breadcrumb-json-ld">)([\s\S]*?)(<\/script>)/g,
+    (all, open, body, close) => {
+      let data;
+      try {
+        data = JSON.parse(body);
+      } catch {
+        return all;
+      }
+      if (!Array.isArray(data?.itemListElement)) return all;
+      const items = [];
+      for (const el of data.itemListElement) {
+        const item = typeof el.item === 'string' ? el.item : el.item?.['@id'];
+        let path = null;
+        if (typeof item === 'string') {
+          try {
+            path = new URL(item, CATALOG_ORIGIN).pathname.replace(/(.)\/$/, '$1');
+          } catch {
+            path = null;
+          }
+        }
+        if (path === '/minsk') continue;
+        if (path === '/minsk/tc' || path === '/minsk/bc') {
+          items.push({ ...el, item: typeof el.item === 'object' && el.item ? { ...el.item, '@id': `${CATALOG_ORIGIN}/` } : `${CATALOG_ORIGIN}/` });
+          continue;
+        }
+        items.push(el);
+      }
+      items.forEach((el, i) => {
+        el.position = i + 1;
+      });
+      data.itemListElement = items;
+      return `${open}${JSON.stringify(data)}${close}`;
+    },
+  );
+  // Видимые крошки
+  html = html.replace(/(<nav aria-label="Хлебные крошки"[^>]*>)([\s\S]*?)(<\/nav>)/g, (all, open, body, close) => {
+    let next = body.replace(/<a\b[^>]*href="(?:https?:\/\/[^/"]+)?\/minsk\/?"[^>]*>\s*Минск\s*<\/a>\s*<span aria-hidden="true">\/<\/span>\s*/g, '');
+    next = next.replace(/(<a\b[^>]*href=")(?:https?:\/\/[^/"]+)?\/minsk\/(?:tc|bc)\/?"/g, '$1/"');
+    return `${open}${next}${close}`;
+  });
+  void origin;
+  return html;
+}
+
+/** officelist: ссылки на раздел аналитики ведут на redevelopment.pro (там он живёт), а не в 404. */
+export function rewriteAnalyticsLinks(html) {
+  if (DEPLOYED_SITE_MODE !== 'offices') return html;
+  return html
+    .replace(/href="\/minsk\/analytics(\/[^"]*)?"/g, (_m, tail) => `href="${PLATFORM_ORIGIN}/minsk/analytics${tail ?? ''}"`)
+    .replace(/href="https:\/\/officelist\.pro\/minsk\/analytics(\/[^"]*)?"/g, (_m, tail) => `href="${PLATFORM_ORIGIN}/minsk/analytics${tail ?? ''}"`);
+}
+
+export function applyCatalogSeoFixes(html, relPath) {
+  if (DEPLOYED_SITE_MODE !== 'malls' && DEPLOYED_SITE_MODE !== 'offices') return html;
+  let out = rewriteCatalogBreadcrumbs(html);
+  if (DEPLOYED_SITE_MODE === 'offices') {
+    out = rewriteBcCardTitle(out, relPath);
+    out = rewriteAnalyticsLinks(out);
+  }
+  return out;
+}
+
 let changed = 0;
 let scanned = 0;
 for (const file of htmlFiles(DIST)) {
   scanned++;
   const html = readFileSync(file, 'utf8');
-  const next = stripEmptyJsonLd(html);
+  const relPath = file.slice(DIST.length + 1).split('\\').join('/');
+  const next = applyCatalogSeoFixes(stripEmptyJsonLd(html), relPath);
   if (next !== html) {
     writeFileSync(file, next);
     changed++;

@@ -12,14 +12,15 @@ export function SiteBrandLogo({
   className,
   as = 'link',
 }: {
-  /** Куда ведёт клик. По умолчанию: malls → `/minsk/tc`, offices → `/minsk/bc`, иначе `/`. */
+  /** Куда ведёт клик. По умолчанию `/` на всех трёх сайтах. */
   to?: string;
   className?: string;
   /** `span` — без ссылки (например, центрированная шапка хаба). */
   as?: 'link' | 'span';
 }) {
   const mode = deployedSiteMode();
-  const href = to ?? (mode === 'malls' ? '/minsk/tc' : mode === 'offices' ? '/minsk/bc' : '/');
+  // На каталогах главная — «/» (SEO-аудит 08.12.2026): /minsk/tc и /minsk/bc — её дубли с 308.
+  const href = to ?? '/';
   const mark =
     mode === 'malls' ? (
       <>

@@ -43,7 +43,14 @@ function vercelSourceRegex(source: string): RegExp {
       }
     }
     if (source[i] === '(') {
-      const end = source.indexOf(')', i);
+      // Группа целиком, с учётом вложенных скобок: ((?!(?:depart|metodika)/?$).*)
+      let depth = 0;
+      let end = i;
+      for (; end < source.length; end++) {
+        if (source[end] === '\\') { end++; continue; }
+        if (source[end] === '(') depth++;
+        else if (source[end] === ')') { depth--; if (depth === 0) break; }
+      }
       out += source.slice(i, end + 1);
       i = end + 1;
       continue;
@@ -163,20 +170,22 @@ describe('308 каталогов не задевают sitemap-old и robots', (
   it('постоянные 308 /minsk/tc и /minsk/bc на месте', () => {
     const tc = redirects.find(
       (rule) =>
-        rule.source === '/minsk/tc/:path*' &&
+        // store исключён: эти адреса решает middleware (308 на свою подборку или 410).
+        rule.source === '/minsk/tc/((?!store(?:/|$)).*)' &&
         rule.has?.some((item) => item.type === 'host' && item.value === 'redevelopment.pro'),
     );
     const bc = redirects.find(
       (rule) =>
-        rule.source === '/minsk/bc/:path*' &&
+        // depart/metodika исключены: их решает middleware (410).
+        rule.source === '/minsk/bc/((?!(?:depart|metodika)/?$).*)' &&
         rule.has?.some((item) => item.type === 'host' && item.value === 'redevelopment.pro'),
     );
     expect(tc).toMatchObject({
-      destination: 'https://malllist.pro/minsk/tc/:path*',
+      destination: 'https://malllist.pro/minsk/tc/$1',
       permanent: true,
     });
     expect(bc).toMatchObject({
-      destination: 'https://officelist.pro/minsk/bc/:path*',
+      destination: 'https://officelist.pro/minsk/bc/$1',
       permanent: true,
     });
     expect(vercelSourceRegex('/minsk/tc/:path*').test('/minsk/tc/palazzo')).toBe(true);

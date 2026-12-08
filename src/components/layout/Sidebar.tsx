@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { BarChart3, Lightbulb, Lock, LogOut, X } from 'lucide-react';
+import { AppWindow, BarChart3, Lightbulb, Lock, LogOut, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { fetchBacklogUnreadCount } from '../../lib/backlogApi';
 import { getBacklogLastViewedAt, onBacklogViewed } from '../../lib/backlogSeen';
@@ -12,6 +12,7 @@ import { onMailboxRead } from '../../lib/mailboxSeen';
 import { fetchWorkContractorsUnreadCount } from '../../lib/workContractorEmailsApi';
 import { onWorkContractorsRead } from '../../lib/workContractorsSeen';
 import { SIDEBAR_LAYOUT, findPage, type SidebarNavigationKey } from '../../data/pages';
+import { R4S_DEMO_PATH, R4S_DEMO_TITLE } from '../../data/r4sDemo';
 import { getCurrentProfile, isPageAllowed, isSuperAdminAllowed, signOutAndClearCache } from '../../lib/accessProfile';
 import { useOnlineVisitorsCount } from '../../lib/onlinePresence';
 
@@ -253,6 +254,29 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         >
           <BarChart3 className="h-5 w-5" />
           KPI
+        </NavLink>
+      );
+    }
+
+    // Демо R4S — только владельцу, не через isPageAllowed: pages:'all'
+    // не должен открывать этот пункт сотрудникам (см. r4sDemo в data/pages.ts).
+    if (key === 'r4sDemo') {
+      if (!metricsAllowed) return null;
+      return (
+        <NavLink
+          key={key}
+          to={R4S_DEMO_PATH}
+          onClick={onClose}
+          className={({ isActive }) =>
+            cn(
+              'flex items-center gap-3 rounded-control py-2.5 text-sm font-medium transition-colors',
+              indented ? 'pl-6 pr-3' : 'px-3',
+              isActive ? 'text-primary' : 'text-ink hover:text-primary',
+            )
+          }
+        >
+          <AppWindow className="h-5 w-5" />
+          {R4S_DEMO_TITLE}
         </NavLink>
       );
     }

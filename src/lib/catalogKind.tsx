@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { pluralRu } from './pluralRu';
-import { catalogSiteUrl } from './sites';
+import { catalogSiteUrl, deployedSiteMode } from './sites';
 
 // Два каталога на одном шаблоне (2026-09-23): бизнес-центры (/minsk/bc) и
 // торговые центры (/minsk/tc). Данные лежат в одной таблице business_centers
@@ -14,6 +14,17 @@ import { catalogSiteUrl } from './sites';
 //
 // siteUrl — абсолютный корень каталога. При включённом domain-split
 // (src/data/domain-split.json) указывает на officelist.pro / malllist.pro.
+
+/**
+ * Ссылка «в каталог» (логотип, «← Все ТЦ/БЦ», крошки). На malllist.pro и
+ * officelist.pro главная каталога — «/», а /minsk/tc и /minsk/bc — её дубли,
+ * которые отдают 308 на «/» (SEO-аудит 08.12.2026). На платформе — как раньше.
+ */
+export function catalogHomePath(kind: CatalogKind): string {
+  const mode = deployedSiteMode();
+  if (mode === 'malls' || mode === 'offices') return '/';
+  return kind === 'tc' ? '/minsk/tc' : '/minsk/bc';
+}
 
 export type CatalogKind = 'bc' | 'tc';
 

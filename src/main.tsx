@@ -6,6 +6,9 @@ import App from './App.tsx'
 import { ErrorBoundary, clearCrashReloadFlag } from './components/ErrorBoundary'
 import { primeBusinessCentersFromBuild } from './lib/businessCentersApi'
 import { scheduleSentry } from './lib/sentry'
+import { injectSpeedInsights } from '@vercel/speed-insights'
+
+injectSpeedInsights({ sampleRate: 0.5, framework: 'vite' })
 
 const container = document.getElementById('root')!
 

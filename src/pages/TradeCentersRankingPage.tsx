@@ -30,6 +30,7 @@ import { FaqAccordion } from '../components/ui/FaqAccordion';
 import { EMPTY_OFFER_INDEX } from '../lib/businessCenterCatalogFilter';
 import { tcTopicHubUrl, TC_TOPIC_HUBS } from '../lib/tradeCenterHubs';
 import { loadYandexCardRatings, peekYandexCardRatings, type YandexCardRatingIndex } from '../lib/yandexCardsApi';
+import { CatalogBreadcrumbLead } from '../components/businessCenters/CatalogBreadcrumbLead';
 
 const DATE_PUBLISHED = '2026-10-04';
 const PAGE_URL = `${catalogSiteUrl('tc')}/rating`;
@@ -199,13 +200,7 @@ export function TradeCentersRankingPage() {
 
       <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:px-8">
         <nav aria-label="Хлебные крошки" className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
-          <Link to="/minsk" className="hover:text-ink">
-            Минск
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link to="/minsk/tc" className="hover:text-ink">
-            Торговые центры
-          </Link>
+          <CatalogBreadcrumbLead catalog="tc" />
           <span aria-hidden="true">/</span>
           <span className="text-ink">Рейтинг</span>
         </nav>

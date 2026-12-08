@@ -22,6 +22,7 @@
     "@sentry/node": "^11.23.0",
     "@supabase/supabase-js": "^2.112.3",
     "@vercel/functions": "^3.9.5",
+    "@vercel/speed-insights": "^2.1.1",
     "docx-preview": "^0.4.0",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
