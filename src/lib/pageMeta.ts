@@ -10,6 +10,7 @@ import { fullName, shortAddress, shortName } from './businessCenterDisplay';
 import { fitsSerpTitle } from './serpTitleWidth';
 import type { CatalogKind } from './catalogKind';
 import { catalogSiteUrl, deployedSiteMode, platformOrigin, SITES } from './sites';
+import type { OpeningHoursSpecification } from './tradeCenterHero';
 
 export interface PageMeta {
   title: string;
@@ -129,6 +130,41 @@ function clearPageJsonLd() {
   }
 }
 
+/**
+ * На malllist.pro и officelist.pro главная каталога — «/», а /minsk отдаёт
+ * редирект (SEO-аудит 08.12.2026, P2/P3). Поэтому на каталожных сборках:
+ * - уровень «/minsk» («Коммерческая недвижимость в Минске» / «Минск») убираем;
+ * - корень каталога /minsk/tc и /minsk/bc заменяем на «/».
+ * На платформе (redevelopment.pro, /minsk = 200) крошки не меняются.
+ */
+export function catalogBreadcrumbItems<T extends { name: string; url?: string }>(items: T[]): T[] {
+  const mode = deployedSiteMode();
+  if (mode !== 'malls' && mode !== 'offices') return items;
+  const origin = mode === 'malls' ? SITES.malls.origin : SITES.offices.origin;
+  const out: T[] = [];
+  for (const item of items) {
+    if (!item.url) {
+      out.push(item);
+      continue;
+    }
+    let path: string;
+    try {
+      path = new URL(item.url, origin).pathname;
+    } catch {
+      out.push(item);
+      continue;
+    }
+    if (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
+    if (path === '/minsk') continue;
+    if (path === '/minsk/tc' || path === '/minsk/bc') {
+      out.push({ ...item, url: `${origin}/` });
+      continue;
+    }
+    out.push(item);
+  }
+  return out;
+}
+
 // BreadcrumbList — цепочка "Минск → страница" для сниппетов Google/Яндекса
 // (оба поддерживают; Яндексу помогает и с пониманием структуры сайта).
 // Последний элемент по спецификации может быть без item (текущая страница).
@@ -136,6 +172,11 @@ export function setBreadcrumbJsonLd(items: { name: string; url?: string }[] | nu
   const ld = document.getElementById('breadcrumb-json-ld');
   if (!ld) return;
   if (!items || items.length === 0) {
+    ld.textContent = '';
+    return;
+  }
+  items = catalogBreadcrumbItems(items);
+  if (items.length === 0) {
     ld.textContent = '';
     return;
   }
@@ -235,6 +276,8 @@ export function setPlaceJsonLd(
     amenities?: string[];
     /** Тип schema.org: 'Place' у БЦ, 'ShoppingCenter' у торговых центров. */
     type?: 'Place' | 'ShoppingCenter';
+    /** Режим работы главной зоны (SEO-аудит 08.12.2026, P3). */
+    openingHoursSpecification?: OpeningHoursSpecification[] | null;
   } | null,
 ) {
   const ld = document.getElementById('place-json-ld');
@@ -271,6 +314,9 @@ export function setPlaceJsonLd(
             value: true,
           })),
         }
+      : {}),
+    ...(place.openingHoursSpecification && place.openingHoursSpecification.length > 0
+      ? { openingHoursSpecification: place.openingHoursSpecification }
       : {}),
   });
 }
@@ -480,7 +526,15 @@ export function fallbackBusinessCenterMeta(
   const candidates = [` — полный обзор ${year}`, ` — обзор ${year}`].flatMap((tail) =>
     bases.map((base) => `${base}${tail}`),
   );
-  const title = candidates.find(fitsSerpTitle) ?? candidates[candidates.length - 1];
+  let title = candidates.find(fitsSerpTitle) ?? candidates[candidates.length - 1];
+  // officelist.pro (SEO-аудит 08.12.2026, P1): единый шаблон без месяца —
+  // «БЦ X, Минск: аренда офисов, цены, отзывы». Тёзки различаются адресом.
+  if (deployedSiteMode() === 'offices' && named) {
+    const base = shortName({ slug: center.slug ?? '', name: center.name });
+    const withBc = /^БЦ(?![\p{L}])/u.test(base) ? base : `БЦ ${base}`;
+    const seoName = center.ambiguousName ? `${withBc}, ${addressForTitle}` : withBc;
+    title = `${seoName}, Минск: аренда офисов, цены, отзывы`;
+  }
 
   // «Бизнес-центр на Жуковского, 11А» в родительном падеже — это
   // «бизнес-центра на Жуковского, 11А»: адрес уже внутри имени, второй раз

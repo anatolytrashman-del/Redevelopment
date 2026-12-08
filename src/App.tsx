@@ -123,6 +123,7 @@ const MoodboardDetail = lazy(() => import('./pages/MoodboardDetail').then((m) =>
 const MeetingSummaries = lazy(() => import('./pages/MeetingSummaries').then((m) => ({ default: m.MeetingSummaries })));
 const MeetingSummaryDetail = lazy(() => import('./pages/MeetingSummaryDetail').then((m) => ({ default: m.MeetingSummaryDetail })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
+const R4sDemo = lazy(() => import('./pages/R4sDemo').then((m) => ({ default: m.R4sDemo })));
 
 // Публичная (без PasswordGate) страница для фрилансера — см. её же
 // комментарий. lazy(), а не статический импорт как у остальных публичных
@@ -295,7 +296,7 @@ function MalllistRoutes() {
           </CatalogKindProvider>
         }
       />
-      <Route path="/minsk" element={<Navigate to="/minsk/tc" replace />} />
+      <Route path="/minsk" element={<Navigate to="/" replace />} />
       <Route path="/minsk/tc" element={<CatalogKindProvider kind="tc"><BusinessCentersMinskPage /></CatalogKindProvider>} />
       <Route path="/minsk/tc/rating" element={<CatalogKindProvider kind="tc"><TradeCentersRankingPage /></CatalogKindProvider>} />
       <Route
@@ -368,7 +369,7 @@ function OfficelistRoutes() {
       {/* / — сразу каталог (см. MalllistRoutes): без Navigate нет вспышки
           голого текста до монтирования. */}
       <Route path="/" element={<BusinessCentersMinskPage />} />
-      <Route path="/minsk" element={<Navigate to="/minsk/bc" replace />} />
+      <Route path="/minsk" element={<Navigate to="/" replace />} />
       {businessCenterCatalogRoutes}
       <Route path="/minsk/minsk-mir" element={<DistrictGuidePage />} />
       <Route path="/minsk/minsk-mir/:topic" element={<MinskMirTopicPage />} />
@@ -678,6 +679,17 @@ export default function App() {
           }
         />
         <Route path="settings" element={<RequirePage page="settings"><Settings /></RequirePage>} />
+        {/* Демо R4S — следующий этап платформы, встраивается из
+            r4s-admin-demo.vercel.app. Не в data/pages.ts: доступ только
+            владельцу (тот же гейт, что у activity-log и metrics). */}
+        <Route
+          path="r4s-demo"
+          element={
+            <RequireSuperAdmin>
+              <R4sDemo />
+            </RequireSuperAdmin>
+          }
+        />
         <Route path="backlog" element={<RequirePage page="backlog"><Backlog /></RequirePage>} />
       </Route>
       {/* Любой нераспознанный путь (в т.ч. испорченная публичная ссылка) не должен

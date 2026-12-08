@@ -113,6 +113,10 @@ function useLiveHours(mainValue: string | null | undefined) {
   const [liveStatus, setLiveStatus] = useState<{ open: boolean; label: string } | null>(null);
   useEffect(() => {
     if (!mainParsed) return;
+    // Пререндер (Playwright, navigator.webdriver) выполняет эффекты и записывал
+    // в HTML статус «Открыто/Закрыто» на момент сборки (SEO-аудит 08.12.2026, P3).
+    // В снапшоте остаётся постоянный график «Режим работы», статус — только в браузере.
+    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
     setLiveStatus(hoursLiveStatus(mainParsed, minskNowMinutes()));
     const id = window.setInterval(() => setLiveStatus(hoursLiveStatus(mainParsed, minskNowMinutes())), 60_000);
     return () => window.clearInterval(id);
@@ -177,23 +181,23 @@ export function TradeCenterHeroSummary({
             className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink/55"
           >
             <Clock className="h-3.5 w-3.5 shrink-0" />
-            Сейчас
+            Режим работы
           </h2>
-          <p className="mt-1.5 flex items-center gap-2 text-base font-extrabold leading-snug text-ink">
-            {liveStatus ? (
-              <>
-                <span
-                  className={cn(
-                    'h-2.5 w-2.5 shrink-0 rounded-full',
-                    liveStatus.open ? 'bg-emerald-500' : 'bg-ink-faint',
-                  )}
-                />
-                {liveStatus.label}
-              </>
-            ) : (
-              mainHours.value
-            )}
+          <p className="mt-1.5 text-base font-extrabold leading-snug text-ink">
+            {mainHours.zone ? `${mainHours.zone}: ` : ''}
+            {mainHours.value}
           </p>
+          {liveStatus && (
+            <p className="mt-1 flex items-center gap-2 text-sm font-semibold leading-snug text-ink/75">
+              <span
+                className={cn(
+                  'h-2.5 w-2.5 shrink-0 rounded-full',
+                  liveStatus.open ? 'bg-emerald-500' : 'bg-ink-faint',
+                )}
+              />
+              Сейчас: {liveStatus.label}
+            </p>
+          )}
           {laterZones.length > 0 && (
             <p className="mt-1 text-xs leading-snug text-ink/55">{laterZones.map((z) => z.label).join(' · ')}</p>
           )}

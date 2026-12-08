@@ -49,6 +49,7 @@ import {
 import { FaqAccordion } from '../components/ui/FaqAccordion';
 import { SourcesTrademarkNote } from '../components/businessCenters/SourcesTrademarkNote';
 import { pluralRu } from '../lib/pluralRu';
+import { CatalogBreadcrumbLead } from '../components/businessCenters/CatalogBreadcrumbLead';
 
 // Аналитика КАТАЛОГА бизнес-центров Минска — отдельная страница (владелец,
 // 2026-09-22): эти же блоки раньше стояли ПОД результатами каталога
@@ -600,13 +601,7 @@ export function BusinessCentersAnalyticsPage() {
 
       <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:px-8">
         <nav aria-label="Хлебные крошки" className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
-          <Link to="/minsk" className="hover:text-ink">
-            Минск
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link to="/minsk/bc" className="hover:text-ink">
-            Бизнес-центры
-          </Link>
+          <CatalogBreadcrumbLead catalog="bc" />
           <span aria-hidden="true">/</span>
           <span className="text-ink">Аналитика</span>
         </nav>
