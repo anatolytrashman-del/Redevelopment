@@ -73,6 +73,8 @@ import {
 } from '../components/businessCenters/TradeCenterHeroSummary';
 import { TradeCenterFitBlock } from '../components/businessCenters/TradeCenterFitBlock';
 import {
+  openingHoursSpecificationFromText,
+  pickMainHoursZone,
   tcFitPoints,
   tcMeaningfulAltNames,
   tcParkingShort,
@@ -89,7 +91,7 @@ import {
   setBusinessCenterPageMeta,
   setPlaceJsonLd,
 } from '../lib/pageMeta';
-import { useCatalogKind } from '../lib/catalogKind';
+import { catalogHomePath, useCatalogKind } from '../lib/catalogKind';
 import { absoluteCatalogUrl, catalogSiteUrl } from '../lib/sites';
 import {
   fullName,
@@ -2295,6 +2297,9 @@ export function BusinessCenterDetailPage({ ownerMode = false }: { ownerMode?: bo
         image: center.photos[0] ? new URL(withBcPhotoVersion(center.photos[0]), 'https://redevelopment.pro').toString() : undefined,
         lat: center.lat,
         lng: center.lng,
+        openingHoursSpecification: openingHoursSpecificationFromText(
+          pickMainHoursZone(center.retailInfo?.hours ?? [])?.value,
+        ),
       });
       return () => setPlaceJsonLd(null);
     }
@@ -2411,7 +2416,7 @@ export function BusinessCenterDetailPage({ ownerMode = false }: { ownerMode?: bo
     return (
       <main className="flex min-h-svh flex-col items-center justify-center gap-4 bg-bg px-4 text-center">
         <p className="text-base text-ink">Не удалось загрузить данные о {V.onePrep}. Обновите страницу чуть позже.</p>
-        <Link to={V.basePath} className="text-sm font-semibold text-primary-hover hover:underline">
+        <Link to={catalogHomePath(V.kind)} className="text-sm font-semibold text-primary-hover hover:underline">
           ← Все {V.many} Минска
         </Link>
       </main>
@@ -2422,7 +2427,7 @@ export function BusinessCenterDetailPage({ ownerMode = false }: { ownerMode?: bo
     return (
       <main className="flex min-h-svh flex-col items-center justify-center gap-4 bg-bg px-4 text-center">
         <p className="text-base text-ink">Такой {V.one} не найден.</p>
-        <Link to={V.basePath} className="text-sm font-semibold text-primary-hover hover:underline">
+        <Link to={catalogHomePath(V.kind)} className="text-sm font-semibold text-primary-hover hover:underline">
           ← Все {V.many} Минска
         </Link>
       </main>
@@ -2589,7 +2594,7 @@ export function BusinessCenterDetailPage({ ownerMode = false }: { ownerMode?: bo
                 приглушённая текстовая ссылка заменена на pill-кнопку (тот
                 же glassPillClass, что и у стрелок prev/next ниже). */}
             <Link
-              to={V.basePath}
+              to={catalogHomePath(V.kind)}
               className={cn(
                 'flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:text-primary',
                 glassPillClass,
@@ -2756,7 +2761,7 @@ export function BusinessCenterDetailPage({ ownerMode = false }: { ownerMode?: bo
           <aside className={cn('sticky hidden max-h-[calc(100svh-7rem)] flex-col gap-4 xl:flex', ownerMode ? 'top-6' : 'top-24')}>
             {!ownerMode && (
             <Link
-              to={V.basePath}
+              to={catalogHomePath(V.kind)}
               className={cn(
                 'flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:text-primary',
                 glassPillClass,
