@@ -296,7 +296,7 @@ function MalllistRoutes() {
           </CatalogKindProvider>
         }
       />
-      <Route path="/minsk" element={<Navigate to="/minsk/tc" replace />} />
+      <Route path="/minsk" element={<Navigate to="/" replace />} />
       <Route path="/minsk/tc" element={<CatalogKindProvider kind="tc"><BusinessCentersMinskPage /></CatalogKindProvider>} />
       <Route path="/minsk/tc/rating" element={<CatalogKindProvider kind="tc"><TradeCentersRankingPage /></CatalogKindProvider>} />
       <Route
@@ -369,7 +369,7 @@ function OfficelistRoutes() {
       {/* / — сразу каталог (см. MalllistRoutes): без Navigate нет вспышки
           голого текста до монтирования. */}
       <Route path="/" element={<BusinessCentersMinskPage />} />
-      <Route path="/minsk" element={<Navigate to="/minsk/bc" replace />} />
+      <Route path="/minsk" element={<Navigate to="/" replace />} />
       {businessCenterCatalogRoutes}
       <Route path="/minsk/minsk-mir" element={<DistrictGuidePage />} />
       <Route path="/minsk/minsk-mir/:topic" element={<MinskMirTopicPage />} />
