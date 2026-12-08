@@ -19,6 +19,7 @@ import { SourcesTrademarkNote } from '../components/businessCenters/SourcesTrade
 import { nearestMetroStation } from '../lib/metroStations';
 import { FaqAccordion } from '../components/ui/FaqAccordion';
 import { CatalogBreadcrumbLead } from '../components/businessCenters/CatalogBreadcrumbLead';
+import { catalogHomePath } from '../lib/catalogKind';
 
 // Рейтинг «Лучшие бизнес-центры Минска» (аудит поиска 2026-09-07: подсказка
 // Google «Лучшие бизнес-центры Минска» — «рейтинг с методикой и датой»).
@@ -381,7 +382,7 @@ export function BusinessCentersRankingPage() {
           <h2 className="text-lg font-bold text-ink">Ещё по бизнес-центрам Минска</h2>
           <ul className="flex flex-col gap-2 text-sm">
             <li>
-              <Link to="/minsk/bc" className="flex items-center gap-2 font-semibold text-ink hover:text-primary-hover">
+              <Link to={catalogHomePath('bc')} className="flex items-center gap-2 font-semibold text-ink hover:text-primary-hover">
                 <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
                 Полный каталог бизнес-центров Минска
               </Link>

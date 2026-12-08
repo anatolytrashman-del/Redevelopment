@@ -10,6 +10,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DEPLOYED_SITE_MODE, MALLS_ORIGIN, OFFICES_ORIGIN, PLATFORM_ORIGIN } from './domainSplit.mjs';
+import { rewriteBcHubTitle, rewriteCatalogHomeLinks } from './catalogHtmlRewrites.mjs';
 
 const DIST = resolve(process.cwd(), 'dist');
 if (!existsSync(DIST)) {
@@ -128,8 +129,10 @@ export function rewriteAnalyticsLinks(html) {
 export function applyCatalogSeoFixes(html, relPath) {
   if (DEPLOYED_SITE_MODE !== 'malls' && DEPLOYED_SITE_MODE !== 'offices') return html;
   let out = rewriteCatalogBreadcrumbs(html);
+  out = rewriteCatalogHomeLinks(out, DEPLOYED_SITE_MODE, CATALOG_ORIGIN);
   if (DEPLOYED_SITE_MODE === 'offices') {
     out = rewriteBcCardTitle(out, relPath);
+    out = rewriteBcHubTitle(out, relPath);
     out = rewriteAnalyticsLinks(out);
   }
   return out;

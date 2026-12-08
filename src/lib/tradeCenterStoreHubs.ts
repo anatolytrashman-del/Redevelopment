@@ -2,6 +2,7 @@
 // Список строится из арендаторов/якорей в /data/tc-filters.json (не хардкод).
 // ФАЙЛ-БЛИЗНЕЦ путей — collectTcStoreHubs / tradeCenterPaths в scripts/_tcPaths.mjs.
 import type { BusinessCenter } from '../data/businessCenters';
+import indexableStoreSlugsJson from '../data/tc-indexable-store-slugs.json';
 import { isOutsideMinsk } from './businessCenterRanking';
 import { pluralRu } from './pluralRu';
 import {
@@ -30,6 +31,18 @@ export interface TcStoreHub {
  * списка хабов и близнеца в scripts/_tcPaths.mjs.
  */
 export const TC_STORE_HUB_MIN_CENTERS = 1;
+
+/**
+ * Исключение из правила выше (SEO-пачка 2, 08.12.2026): подборки брендов, на
+ * чьи старые адреса redevelopment.pro Google показывал страницы (sportmaster,
+ * sela и др.), открыты для индекса и лежат в sitemap. Список — в JSON, его же
+ * читают скрипты сборки; заголовок X-Robots-Tag в vercel.json исключает те же slug.
+ */
+export const TC_INDEXABLE_STORE_SLUGS: ReadonlySet<string> = new Set(indexableStoreSlugsJson.slugs);
+
+export function isTcStoreHubIndexable(slug: string): boolean {
+  return TC_INDEXABLE_STORE_SLUGS.has(slug);
+}
 
 function centersWord(n: number): string {
   return pluralRu(n, 'торговый центр', 'торговых центра', 'торговых центров');

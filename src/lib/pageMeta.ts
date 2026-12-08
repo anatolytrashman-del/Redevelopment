@@ -278,6 +278,8 @@ export function setPlaceJsonLd(
     type?: 'Place' | 'ShoppingCenter';
     /** Режим работы главной зоны (SEO-аудит 08.12.2026, P3). */
     openingHoursSpecification?: OpeningHoursSpecification[] | null;
+    /** Телефон ТЦ из контактов карточки, «+375 17 309-81-81» (SEO-пачка 2, п. 4). */
+    telephone?: string | null;
   } | null,
 ) {
   const ld = document.getElementById('place-json-ld');
@@ -315,6 +317,7 @@ export function setPlaceJsonLd(
           })),
         }
       : {}),
+    ...(place.telephone ? { telephone: place.telephone } : {}),
     ...(place.openingHoursSpecification && place.openingHoursSpecification.length > 0
       ? { openingHoursSpecification: place.openingHoursSpecification }
       : {}),

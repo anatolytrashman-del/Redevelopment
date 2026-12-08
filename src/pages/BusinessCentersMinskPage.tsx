@@ -60,7 +60,7 @@ import {
   streetHubUrl,
 } from '../lib/businessCenterHubs';
 import { BUSINESS_CENTER_CLASSES, RETAIL_FORMATS, type BusinessCenter } from '../data/businessCenters';
-import { CATALOG_VOCABULARY, kindOf, useCatalogKind, type CatalogKind } from '../lib/catalogKind';
+import { CATALOG_VOCABULARY, catalogHomePath, kindOf, useCatalogKind, type CatalogKind } from '../lib/catalogKind';
 import { fetchBusinessCenters, snapshotBusinessCenters } from '../lib/businessCentersApi';
 import { CatalogTopNav } from '../components/businessCenters/CatalogTopNav';
 import { fetchLatestMarketSnapshots, peekLatestMarketSnapshots } from '../lib/marketSnapshotsApi';
@@ -110,6 +110,7 @@ import {
 } from '../lib/tradeCenterHubs';
 import {
   collectTcStoreHubs,
+  isTcStoreHubIndexable,
   isLegacyWithBrandSlug,
   matchesTcStoreHub,
   tcStoreHubUrl,
@@ -1010,12 +1011,13 @@ export function BusinessCentersMinskPage({ underConstruction = false }: { underC
   // даже с 1–2 ТЦ (владелец, 2026-10-04), порог TC_TOPIC_HUB_MIN_CENTERS.
   // Подборки /store/* — с 2026-10-07 вне индекса целиком (~7k URL съели
   // crawl budget карточек ТЦ); порог TC_STORE_HUB_MIN_CENTERS остаётся для
-  // существования страницы, не для индексации.
+  // существования страницы, не для индексации. Исключение — бренды из
+  // TC_INDEXABLE_STORE_SLUGS (у их старых адресов были показы в Google).
   const thinDerivedHub =
     !topicFiltersPending &&
     hubCount !== null &&
     ((Boolean(topicHub) && hubCount < TC_TOPIC_HUB_MIN_CENTERS) ||
-      Boolean(storeHub) ||
+      (storeHub !== null && !isTcStoreHubIndexable(storeHub.slug)) ||
       (formatHub !== null && hubCount < tcFormatHubMinCenters(formatHub.slug)) ||
       (hubCount < MIN_INDEXABLE_HUB_CENTERS &&
         Boolean(streetFilter || microdistrictFilter || (classFilter && districtFilter))));
@@ -1694,7 +1696,7 @@ export function BusinessCentersMinskPage({ underConstruction = false }: { underC
 
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 bg-bg px-4 text-center">
         <p className="text-base text-ink-muted">Такой раздел каталога не найден.</p>
-        <Link to={V.basePath} className="text-sm font-semibold text-primary-hover hover:underline">
+        <Link to={catalogHomePath(V.kind)} className="text-sm font-semibold text-primary-hover hover:underline">
           {`← Все ${V.many} Минска`}
         </Link>
       </div>
@@ -1963,7 +1965,7 @@ export function BusinessCentersMinskPage({ underConstruction = false }: { underC
           <div className="mx-auto w-full min-w-0 max-w-3xl space-y-6">
           {showTcListView && (
             <Link
-              to={V.basePath}
+              to={catalogHomePath(V.kind)}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
             >
               ← К подборкам
