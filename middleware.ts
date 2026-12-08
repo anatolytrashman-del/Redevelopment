@@ -319,19 +319,6 @@ async function catalogHomeRedirect(request: Request, url: URL, pathname: string)
   return Response.redirect(new URL('/', url), 308);
 }
 
-const GONE_HTML = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Страница удалена</title></head><body><h1>410 — страница удалена</h1></body></html>`;
-
-function goneResponse(): Response {
-  return new Response(GONE_HTML, {
-    status: 410,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=600',
-      'X-Robots-Tag': 'noindex',
-    },
-  });
-}
-
 /**
  * Шесть старых адресов /minsk/bcminsk/* без раннего абсолютного правила в
  * vercel.json: ловились общим относительным `/minsk/bcminsk/:path*` →
@@ -349,12 +336,14 @@ const BCMINSK_ONE_STEP: Record<string, string> = {
 
 /**
  * Старые адреса каталогов на платформе (redevelopment.pro и его превью),
- * SEO-аудит 08.12.2026, раздел 8: один шаг до конечного адреса, а если
- * карточки нет — 410 вместо редиректа на главную нового домена.
+ * SEO-аудит 08.12.2026, раздел 8: один шаг до конечного адреса.
+ * Анатолий 08.12.2026 отказался от 410 («страница удалена» пользователю не
+ * показываем): если карточки нет — 308 на ближайшую живую страницу каталога.
  * - хабы /minsk/tc и /minsk/bc → корень malllist.pro / officelist.pro;
  * - /minsk/tc/store/<бренд>: живая подборка → та же страница на malllist.pro,
- *   мусорные бренды и индекс /minsk/tc/store → 410;
- * - удалённые depart/metodika → 410;
+ *   мусорные бренды и индекс /minsk/tc/store → главная malllist.pro
+ *   (отдельного раздела магазинов нет: /minsk/tc/store сам отдаёт 308 на «/»);
+ * - удалённые depart/metodika → главная officelist.pro (список БЦ, 200);
  * - шесть /minsk/bcminsk/* → officelist.pro одним шагом.
  * Вызывается только в платформенной ветке (siteMode === 'platform').
  */
@@ -366,10 +355,14 @@ function platformOldCatalogRedirect(url: URL): Response | null {
   if (oneStep) return Response.redirect(new URL(oneStep + url.search, 'https://officelist.pro'), 308);
   const store = path.match(/^\/minsk\/tc\/store(?:\/([a-z0-9-]+))?$/);
   if (store) {
-    if (!store[1] || RETIRED_TC_STORE_SLUGS.has(store[1])) return goneResponse();
+    if (!store[1] || RETIRED_TC_STORE_SLUGS.has(store[1])) {
+      return Response.redirect(new URL('/' + url.search, 'https://malllist.pro'), 308);
+    }
     return Response.redirect(new URL(path + url.search, 'https://malllist.pro'), 308);
   }
-  if (/^\/minsk\/(?:bc|bcminsk)\/(?:depart|metodika)$/.test(path)) return goneResponse();
+  if (/^\/minsk\/(?:bc|bcminsk)\/(?:depart|metodika)$/.test(path)) {
+    return Response.redirect(new URL('/' + url.search, 'https://officelist.pro'), 308);
+  }
   return null;
 }
 
@@ -517,7 +510,7 @@ export default async function middleware(request: Request) {
     }
   }
 
-  // Старые адреса каталогов на redevelopment.pro: один шаг / 410 (раздел 8 аудита).
+  // Старые адреса каталогов на redevelopment.pro: один 308 до конечного адреса (раздел 8 аудита).
   {
     const oldCatalog = platformOldCatalogRedirect(url);
     if (oldCatalog) return oldCatalog;
