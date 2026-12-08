@@ -5,7 +5,11 @@ import {
   CATALOG_DOMAIN_SPLIT_ENABLED,
   normalizeSiteMode,
 } from './src/lib/sites';
-import { catalogPathShouldRedirectHome, type CatalogSlugs } from './src/lib/catalogGone';
+import {
+  RETIRED_TC_STORE_SLUGS,
+  catalogPathShouldRedirectHome,
+  type CatalogSlugs,
+} from './src/lib/catalogGone';
 import {
   MATRESHKA_PREVIEW_FLAG,
   MATRESHKA_TENANT_PARAM,
@@ -219,6 +223,7 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /pitch
 Disallow: /*/draft
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term
 
 `;
 
@@ -303,10 +308,69 @@ async function loadCatalogSlugs(request: Request): Promise<CatalogSlugs | null> 
   }
 }
 
+/** Путь с сохранением query-строки (?utm_...). */
+function withSearch(path: string, url: URL): URL {
+  return new URL(path + url.search, url);
+}
+
 async function catalogHomeRedirect(request: Request, url: URL, pathname: string): Promise<Response | null> {
   const slugs = await loadCatalogSlugs(request);
   if (!catalogPathShouldRedirectHome(pathname, slugs)) return null;
   return Response.redirect(new URL('/', url), 308);
+}
+
+const GONE_HTML = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Страница удалена</title></head><body><h1>410 — страница удалена</h1></body></html>`;
+
+function goneResponse(): Response {
+  return new Response(GONE_HTML, {
+    status: 410,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'public, max-age=600',
+      'X-Robots-Tag': 'noindex',
+    },
+  });
+}
+
+/**
+ * Шесть старых адресов /minsk/bcminsk/* без раннего абсолютного правила в
+ * vercel.json: ловились общим относительным `/minsk/bcminsk/:path*` →
+ * `/minsk/bc/...` и только вторым шагом уходили на officelist.pro.
+ * Здесь — один 308 сразу на конечный адрес officelist.pro.
+ */
+const BCMINSK_ONE_STEP: Record<string, string> = {
+  '/minsk/bcminsk/abk-park': '/minsk/bc/abk-park',
+  '/minsk/bcminsk/metro/vokzalnaya': '/minsk/bc/metro/vokzalnaya',
+  '/minsk/bcminsk/metro/vostok': '/minsk/bc/metro/vostok',
+  '/minsk/bcminsk/microrayon/chkalovsky': '/minsk/bc/area/chkalovsky',
+  '/minsk/bcminsk/microrayon/raduzhny': '/minsk/bc/area/raduzhny',
+  '/minsk/bcminsk/ulitsa/logoyskiy-trakt': '/minsk/bc/street/logoyskiy-trakt',
+};
+
+/**
+ * Старые адреса каталогов на платформе (redevelopment.pro и его превью),
+ * SEO-аудит 08.12.2026, раздел 8: один шаг до конечного адреса, а если
+ * карточки нет — 410 вместо редиректа на главную нового домена.
+ * - хабы /minsk/tc и /minsk/bc → корень malllist.pro / officelist.pro;
+ * - /minsk/tc/store/<бренд>: живая подборка → та же страница на malllist.pro,
+ *   мусорные бренды и индекс /minsk/tc/store → 410;
+ * - удалённые depart/metodika → 410;
+ * - шесть /minsk/bcminsk/* → officelist.pro одним шагом.
+ * Вызывается только в платформенной ветке (siteMode === 'platform').
+ */
+function platformOldCatalogRedirect(url: URL): Response | null {
+  const path = normalizePathname(url.pathname);
+  if (path === '/minsk/tc') return Response.redirect(new URL('/' + url.search, 'https://malllist.pro'), 308);
+  if (path === '/minsk/bc') return Response.redirect(new URL('/' + url.search, 'https://officelist.pro'), 308);
+  const oneStep = BCMINSK_ONE_STEP[path];
+  if (oneStep) return Response.redirect(new URL(oneStep + url.search, 'https://officelist.pro'), 308);
+  const store = path.match(/^\/minsk\/tc\/store(?:\/([a-z0-9-]+))?$/);
+  if (store) {
+    if (!store[1] || RETIRED_TC_STORE_SLUGS.has(store[1])) return goneResponse();
+    return Response.redirect(new URL(path + url.search, 'https://malllist.pro'), 308);
+  }
+  if (/^\/minsk\/(?:bc|bcminsk)\/(?:depart|metodika)$/.test(path)) return goneResponse();
+  return null;
 }
 
 export default async function middleware(request: Request) {
@@ -363,8 +427,10 @@ export default async function middleware(request: Request) {
   }
 
   if (siteMode === 'malls') {
-    if (normalized === '/minsk') {
-      return Response.redirect(new URL('/minsk/tc', url), 307);
+    // SEO-аудит 08.12.2026 (P2): главная каталога — «/», дубль /minsk/tc и
+    // промежуточный /minsk (был 307) уводим постоянным 308 на корень.
+    if (normalized === '/minsk' || normalized === '/minsk/tc') {
+      return Response.redirect(withSearch('/', url), 308);
     }
     if (pathname === '/robots.txt') {
       return new Response(`${CATALOG_ROBOTS}Sitemap: https://malllist.pro/sitemap-index.xml\n`, {
@@ -392,8 +458,15 @@ export default async function middleware(request: Request) {
   if (siteMode === 'offices') {
     // / — отдаём index.html (meta yandex-verification для Вебмастера +
     // SPA Navigate на /minsk/bc). 307 с корня ломал HTML-meta проверку.
-    if (normalized === '/minsk') {
-      return Response.redirect(new URL('/minsk/bc', url), 307);
+    // SEO-аудит 08.12.2026 (P3): главная каталога — «/», дубль /minsk/bc и
+    // промежуточный /minsk (был 307) уводим постоянным 308 на корень.
+    if (normalized === '/minsk' || normalized === '/minsk/bc') {
+      return Response.redirect(withSearch('/', url), 308);
+    }
+    // P2: раздел аналитики живёт только на redevelopment.pro — внутренние
+    // ссылки officelist на /minsk/analytics/* вели в 404.
+    if (normalized === '/minsk/analytics' || normalized.startsWith('/minsk/analytics/')) {
+      return Response.redirect(new URL(normalized + url.search, 'https://redevelopment.pro'), 308);
     }
     if (pathname === '/robots.txt') {
       return new Response(`${CATALOG_ROBOTS}Sitemap: https://officelist.pro/sitemap-index.xml\n`, {
@@ -442,6 +515,12 @@ export default async function middleware(request: Request) {
     ) {
       return next();
     }
+  }
+
+  // Старые адреса каталогов на redevelopment.pro: один шаг / 410 (раздел 8 аудита).
+  {
+    const oldCatalog = platformOldCatalogRedirect(url);
+    if (oldCatalog) return oldCatalog;
   }
 
   // Междоменные 301 каталогов — раньше 404 и SPA-рерайта, чтобы Google/

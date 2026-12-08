@@ -359,8 +359,8 @@ async function main() {
   // Отдельный Vercel-проект malllist: в sitemap.xml только ТЦ.
   if (DEPLOYED_SITE_MODE === 'malls') {
     const entries = [
+      // /minsk/tc — дубль главной, отдаёт 308 на «/» (SEO-аудит 08.12.2026, P2).
       urlEntry(`${MALLS_ORIGIN}/`, today, '1.0'),
-      urlEntry(`${MALLS_ORIGIN}/minsk/tc`, today, '0.9'),
       ...tcUrls.map((u) => urlEntry(u, today, u.includes('/minsk/tc/') && !u.slice(`${MALLS_ORIGIN}/minsk/tc/`.length).includes('/') ? '0.8' : '0.6')),
     ];
     // tcUrls уже включает хаб /minsk/tc — не дублируем
@@ -369,6 +369,7 @@ async function main() {
     for (const block of entries) {
       const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
       if (!loc || seen.has(loc)) continue;
+      if (loc === `${MALLS_ORIGIN}/minsk/tc`) continue;
       seen.add(loc);
       deduped.push(block);
     }
@@ -428,7 +429,8 @@ async function main() {
       ...slugs.map((slug) => `${OFFICES_ORIGIN}/minsk/bc/${slug}`),
     ];
     let officesXml = wrapUrlset([
-      urlEntry(`${OFFICES_ORIGIN}/minsk/bc`, today, '1.0'),
+      // Главная каталога БЦ — «/» (SEO-аудит 08.12.2026, P3); /minsk/bc отдаёт 308 на «/».
+      urlEntry(`${OFFICES_ORIGIN}/`, today, '1.0'),
       ...staticBcEntries,
       ...bcDynamicUrls.map((url) => urlEntry(url, today)),
     ]);
@@ -443,6 +445,7 @@ async function main() {
     for (const block of blocks) {
       const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
       if (!loc || seen.has(loc)) continue;
+      if (loc === `${OFFICES_ORIGIN}/minsk/bc`) continue;
       seen.add(loc);
       deduped.push(block.trimEnd());
     }

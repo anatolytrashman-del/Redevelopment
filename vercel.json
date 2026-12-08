@@ -256,7 +256,7 @@
           "value": "redevelopment.pro"
         }
       ],
-      "destination": "https://malllist.pro/minsk/tc",
+      "destination": "https://malllist.pro/",
       "permanent": true
     },
     {
@@ -272,7 +272,7 @@
     },
     {
       "source": "/minsk/tc/store/:path*",
-      "destination": "https://malllist.pro/",
+      "destination": "https://malllist.pro/minsk/tc/store/:path*",
       "permanent": true,
       "has": [
         {
@@ -300,7 +300,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://malllist.pro/minsk/tc",
+      "destination": "https://malllist.pro/",
       "permanent": true
     },
     {
@@ -316,7 +316,7 @@
     },
     {
       "source": "/minsk/tc/store/:path*",
-      "destination": "https://malllist.pro/",
+      "destination": "https://malllist.pro/minsk/tc/store/:path*",
       "permanent": true,
       "has": [
         {
@@ -344,7 +344,7 @@
           "value": "redevelopment.pro"
         }
       ],
-      "destination": "https://officelist.pro/minsk/bc",
+      "destination": "https://officelist.pro/",
       "permanent": true
     },
     {
@@ -421,7 +421,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://officelist.pro/minsk/bc",
+      "destination": "https://officelist.pro/",
       "permanent": true
     },
     {
@@ -1355,6 +1355,36 @@
     {
       "source": "/minsk/bcminsk/volna{/}?",
       "destination": "https://officelist.pro/minsk/bc/volna",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bcminsk/abk-park{/}?",
+      "destination": "https://officelist.pro/minsk/bc/abk-park",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bcminsk/metro/vokzalnaya{/}?",
+      "destination": "https://officelist.pro/minsk/bc/metro/vokzalnaya",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bcminsk/metro/vostok{/}?",
+      "destination": "https://officelist.pro/minsk/bc/metro/vostok",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bcminsk/microrayon/chkalovsky{/}?",
+      "destination": "https://officelist.pro/minsk/bc/area/chkalovsky",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bcminsk/microrayon/raduzhny{/}?",
+      "destination": "https://officelist.pro/minsk/bc/area/raduzhny",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bcminsk/ulitsa/logoyskiy-trakt{/}?",
+      "destination": "https://officelist.pro/minsk/bc/street/logoyskiy-trakt",
       "permanent": true
     },
     {
