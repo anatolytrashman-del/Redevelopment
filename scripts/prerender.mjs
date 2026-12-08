@@ -126,6 +126,9 @@ const CATALOG_SHELL_H1 = IS_OFFICES_DEPLOY
   : IS_MALLS_DEPLOY
     ? 'MallList — каталог торговых центров'
     : null;
+// Главная каталога на своём домене: dist/<путь>/index.html копируется в
+// dist/index.html (scripts/sync-catalog-root-shell.mjs).
+const CATALOG_HOME_PATH = IS_OFFICES_DEPLOY ? 'minsk/bc' : IS_MALLS_DEPLOY ? 'minsk/tc' : null;
 // Сборка, запущенная Deploy Hook'ом (реальное изменение данных), должна
 // успеть дойти до этой проверки, пока triggered_at ещё «свежий» — щедрый
 // запас на очередь Vercel + предыдущие шаги сборки (tsc/vite build/сгенери-
@@ -1451,6 +1454,20 @@ async function main() {
         await page
           .waitForFunction(() => !document.body.innerText.includes('Загрузка…'), { timeout: 15_000, polling: 200 })
           .catch(() => console.warn(`[prerender] /${path}: «Загрузка…» не исчезла за 15с — снапшот с плейсхолдером`));
+        // Главная каталога (/minsk/tc, /minsk/bc): h1 страницы появляется раньше
+        // списка зданий, а «Загрузка…» тут не показывается — в панели меню
+        // (скрыта, поэтому innerText её не видит) стоит «Загружаем каталог…»,
+        // пока каталог не приехал. Снапшот, снятый в этот момент, уходит в
+        // dist/index.html (sync-catalog-root-shell.mjs) — 08.12.2026 так на
+        // проде главная malllist.pro стала пустой (42 КБ, без FAQPage и
+        // ItemList). Ждём, пока подпись исчезнет; по таймауту — ошибка, путь
+        // перерисуется (RENDER_ATTEMPTS).
+        if (CATALOG_HOME_PATH && path === CATALOG_HOME_PATH) {
+          await page.waitForFunction(() => !document.body.textContent.includes('Загружаем каталог…'), {
+            timeout: 30_000,
+            polling: 200,
+          });
+        }
         // scripts/defer-entry-script.mjs подключает главный JS не из <head>,
         // а инлайн-лоадером после первого кадра — в живом DOM к этому
         // моменту уже висят вставленные им <script type="module">/<link
