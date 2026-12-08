@@ -2763,7 +2763,7 @@
       "permanent": true
     },
     {
-      "source": "/(?!minsk/tc/store(?:/|$)|minsk/(?:bc|bcminsk)/(?:depart|metodika)/?$)(.*)",
+      "source": "/((?!minsk/tc/store(?:/|$)|minsk/(?:bc|bcminsk)/(?:depart|metodika)/?$).*)",
       "has": [
         {
           "type": "host",
