@@ -77,7 +77,7 @@ import os from 'node:os';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { computePublicBuildId } from './public-build-id.mjs';
-import { adoptBuildAssets, extractBuildBlocks } from './prerender-snapshot.mjs';
+import { adoptBuildAssets, extractBuildBlocks, snapshotRejectReason } from './prerender-snapshot.mjs';
 import { needsHonestPublicRefresh as pathNeedsHonestPublicRefresh } from './prerender-public-refresh.mjs';
 import { MALL_ANALYTICS_PAGES, OFFICE_ANALYTICS_PAGES, prerenderPaths } from './analyticsPaths.mjs';
 import { stripThirdPartyAnalytics } from './stripThirdPartyAnalytics.mjs';
@@ -248,6 +248,13 @@ const ALWAYS_FULL_RENDER_PATHS = new Set([
   'minsk/tc',
   'minsk/tc/rating',
   'minsk/tc/rating/largest',
+  // /offer, /requisites, /license/zuev на officelist. Быстрый режим копировал
+  // оболочку главной платформы: у неё есть h1, но это «Каталоги недвижимости»,
+  // а не страница документа. Честный рендер — единственный источник этих трёх
+  // адресов (на redevelopment.pro они уже 308, копировать оттуда нечего).
+  'offer',
+  'requisites',
+  'license/zuev',
 ]);
 
 /** Копия с платформы → URL/бренд каталожного домена (каноникал, og, JSON-LD). */
@@ -1094,12 +1101,6 @@ function currentBuildBlocks() {
 
 const assetExistsInDist = (name) => existsSync(join(DIST_DIR, 'assets', name));
 
-function isCatalogShellHtml(html) {
-  if (!CATALOG_SHELL_H1) return false;
-  // prepare-*-shell: <div id="root"><h1>TITLE</h1>...
-  return html.includes(`<h1>${CATALOG_SHELL_H1}</h1>`);
-}
-
 // { ok: true } — снапшот записан; { ok: false, reason } — копию использовать
 // нельзя, вызывающий код рендерит путь честно и учитывает причину в сводке.
 async function fetchPathLive(path) {
@@ -1121,12 +1122,9 @@ async function fetchPathLive(path) {
         continue;
       }
       const html = await res.text();
-      if (!/<h1[\s>]/i.test(html)) {
-        lastReason = `${origin}: нет снапшота (голый SPA-шелл без <h1>)`;
-        continue;
-      }
-      if (isCatalogShellHtml(html)) {
-        lastReason = `${origin}: SPA-шелл каталога, не страница`;
+      const reject = snapshotRejectReason(html, path);
+      if (reject) {
+        lastReason = `${origin}: ${reject}`;
         continue;
       }
       const adopted = adoptBuildAssets(html, currentBuildBlocks(), assetExistsInDist);
@@ -1444,6 +1442,20 @@ async function main() {
           );
         } else {
           await page.waitForSelector('h1', { timeout: 20_000 });
+        }
+        // Юридические страницы: h1 в React есть сразу, title и canonical
+        // ставит useEffect. Без этого ожидания снапшот успевал сняться с
+        // title оболочки («Redevelopment — каталоги…») и canonical на корень.
+        if (path === 'offer' || path === 'requisites' || path === 'license/zuev') {
+          await page.waitForFunction(
+            (p) => {
+              const href = document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '';
+              const title = document.title || '';
+              return href.replace(/\/+$/, '').endsWith(`/${p}`) && !/redevelopment/i.test(title);
+            },
+            path,
+            { timeout: 25_000 },
+          );
         }
         // У гида района h1 статический и появляется ДО прихода данных из
         // Supabase — таблицы первичного/вторичного рынка в этот момент ещё

@@ -154,3 +154,57 @@ export function adoptBuildAssets(snapshotHtml, blocks, assetExists) {
   }
   return { html, reason: null };
 }
+
+// Оболочки, которые быстрый пререндер не должен записывать как страницу
+// другого пути. 09.12.2026: /offer, /requisites и /license/zuev на officelist
+// стали копией главной платформы (title «Redevelopment — каталоги…», h1
+// «Каталоги недвижимости», canonical на корень). isCatalogShellHtml искал
+// голый <h1>OfficeList…</h1> и эту оболочку пропускал, следующая сборка
+// копировала её же с officelist.
+const SHELL_H1 = new Set([
+  'Каталоги недвижимости',
+  'OfficeList — каталог бизнес-центров Минска',
+  'MallList — каталог торговых центров',
+]);
+const PLATFORM_HOME_TITLE = 'Redevelopment — каталоги и умные модули для недвижимости';
+
+function visibleText(fragment) {
+  return fragment.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function canonicalPathname(html) {
+  const tag = html.match(/<link\b[^>]*\brel="canonical"[^>]*>/i);
+  if (!tag) return null;
+  const href = (tag[0].match(/\bhref="([^"]*)"/i) || [])[1];
+  if (!href) return null;
+  const raw = href.startsWith('/') ? href.split(/[?#]/)[0] : (() => {
+    try {
+      return new URL(href).pathname;
+    } catch {
+      return null;
+    }
+  })();
+  if (raw == null) return null;
+  return raw.replace(/\/+$/, '') || '/';
+}
+
+/**
+ * null — HTML можно копировать как снапшот этого пути.
+ * строка — причина отбросить (нет страницы, оболочка каталога, чужой canonical).
+ * @param {string} html
+ * @param {string} path путь без ведущего слэша; пустая строка — корень
+ */
+export function snapshotRejectReason(html, path) {
+  if (!/<h1[\s>]/i.test(html)) return 'нет снапшота (голый SPA-шелл без <h1>)';
+  const h1m = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+  const h1 = h1m ? visibleText(h1m[1]) : '';
+  if (SHELL_H1.has(h1)) return 'оболочка каталога, не страница';
+  const title = ((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || '').trim();
+  if (title === PLATFORM_HOME_TITLE) return 'оболочка главной платформы';
+  const got = canonicalPathname(html);
+  if (got) {
+    const want = path ? `/${path}`.replace(/\/+$/, '') : '/';
+    if (got !== want) return `canonical ${got} не совпадает с ${want}`;
+  }
+  return null;
+}

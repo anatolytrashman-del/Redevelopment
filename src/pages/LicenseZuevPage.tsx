@@ -5,8 +5,8 @@ import { clearNoIndex, setGenericPageMeta, setNoIndex } from '../lib/pageMeta';
 import licenseHtml from '../content/legal/license-zuev.html?raw';
 import { SITES } from '../lib/sites';
 
-const TITLE = 'Лицензионный договор (ИП Зуев) — redevelopment.pro';
-const DESCRIPTION = 'Индивидуальный лицензионный договор на использование платформы redevelopment.pro.';
+const TITLE = 'Лицензионный договор (ИП Зуев)';
+const DESCRIPTION = 'Индивидуальный лицензионный договор на использование онлайн-платформы.';
 const URL = `${SITES.offices.origin}/license/zuev`;
 
 /**
