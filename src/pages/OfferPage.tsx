@@ -11,9 +11,8 @@ import { SiteBrandLogo } from '../components/layout/SiteBrandLogo';
 import offerHtml from '../content/legal/offer.html?raw';
 import { SITES } from '../lib/sites';
 
-const TITLE = 'Лицензионное соглашение (оферта) — redevelopment.pro';
-const DESCRIPTION =
-  'Публичная оферта на использование онлайн-платформы redevelopment.pro. Условия лицензии, модули, тарифы и обработка данных.';
+const TITLE = 'Лицензионное соглашение (оферта)';
+const DESCRIPTION = 'Публичная оферта: условия лицензии, модули, тарифы и обработка данных.';
 const URL = `${SITES.offices.origin}/offer`;
 const LAST_UPDATED = '2026-10-14';
 

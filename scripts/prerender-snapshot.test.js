@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { adoptBuildAssets, assetRefsOf, extractBuildBlocks } from './prerender-snapshot.mjs';
+import { readFileSync } from 'node:fs';
+import {
+  adoptBuildAssets,
+  assetRefsOf,
+  extractBuildBlocks,
+  snapshotRejectReason,
+  visibleText,
+} from './prerender-snapshot.mjs';
 
 // Формы HTML взяты с реального прода и реального dist/index.html
 // (2026-09-12): в копии с прода атрибуты сериализованы браузером
@@ -138,6 +145,70 @@ describe('adoptBuildAssets', () => {
     expect(adoptBuildAssets(noLoader, blocks, assetExists).reason).toMatch(/data-entry-loader/);
     const noCss = snapshot.replace(/<link rel="stylesheet"[^>]*>/, '');
     expect(adoptBuildAssets(noCss, blocks, assetExists).reason).toMatch(/stylesheet/);
+  });
+});
+
+const shell = (title, h1, canonical) =>
+  `<!DOCTYPE html><html><head><title>${title}</title><link rel="canonical" href="${canonical}"></head><body><h1>${h1}</h1></body></html>`;
+
+describe('visibleText', () => {
+  it('снимает обычные теги и схлопывает пробелы', () => {
+    expect(visibleText('  Каталоги <b>недвижимости</b>  ')).toBe('Каталоги недвижимости');
+  });
+
+  it('разрезанный тег не остаётся разметкой', () => {
+    expect(visibleText('<scr<script>ipt>')).toBe('ipt');
+  });
+
+  it('убирает незакрытую скобку, которую один проход тега не трогает', () => {
+    expect(visibleText('Каталоги недви<жимости')).toBe('Каталоги недвижимости');
+  });
+});
+
+describe('snapshotRejectReason', () => {
+  it('отбрасывает оболочку главной платформы и чужой canonical', () => {
+    const home = shell(
+      'Redevelopment — каталоги и умные модули для недвижимости',
+      'Каталоги недвижимости',
+      'https://officelist.pro/',
+    );
+    expect(snapshotRejectReason(home, 'offer')).toMatch(/оболочк/);
+    const foreign = shell('Реквизиты', 'Реквизиты', 'https://officelist.pro/');
+    expect(snapshotRejectReason(foreign, 'requisites')).toMatch(/canonical/);
+  });
+
+  it('отбрасывает шелл OfficeList, даже если у h1 есть атрибуты', () => {
+    const html = `<h1 style="margin:0">OfficeList — каталог бизнес-центров Минска</h1><link rel="canonical" href="https://officelist.pro/minsk/bc">`;
+    expect(snapshotRejectReason(html, 'offer')).toMatch(/оболочк/);
+  });
+
+  it('принимает свою страницу с self-canonical', () => {
+    const html = shell(
+      'Лицензионное соглашение (оферта)',
+      'Лицензионное соглашение (оферта)',
+      'https://officelist.pro/offer',
+    );
+    expect(snapshotRejectReason(html, 'offer')).toBeNull();
+  });
+
+  it('принимает карточку каталога', () => {
+    const html = shell(
+      'БЦ Порт, Минск',
+      'Бизнес-центр Порт',
+      'https://officelist.pro/minsk/bc/port',
+    );
+    expect(snapshotRejectReason(html, 'minsk/bc/port')).toBeNull();
+  });
+
+  it('три юридических пути входят в честный рендер', () => {
+    const src = readFileSync(new URL('./prerender.mjs', import.meta.url), 'utf8');
+    const block = src.slice(
+      src.indexOf('const ALWAYS_FULL_RENDER_PATHS'),
+      src.indexOf('function rewriteSnapshotForPublicOrigin'),
+    );
+    expect(block).toContain("'offer'");
+    expect(block).toContain("'requisites'");
+    expect(block).toContain("'license/zuev'");
   });
 });
 
