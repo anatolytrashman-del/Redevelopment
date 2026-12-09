@@ -1,5 +1,5 @@
 {
-  "_comment": "Подборки /minsk/tc/store/<бренд>, открытые для индекса (SEO-пачка 2, 08.12.2026, п. 1). Остальные store остаются noindex, вне sitemap. Источник: отчёт Аналитика malllist/seo (redev-old-pages-28.json): старые адреса redevelopment.pro/minsk/tc/store/<бренд> с показами в Google за 09.11–06.12.2026, только живые подборки (не из RETIRED_TC_STORE_SLUGS). Править вместе с vercel.json (заголовок X-Robots-Tag для /minsk/tc/store/*), сверяет тест tradeCenterStoreHubs.test.ts.",
+  "_comment": "Подборки /minsk/tc/store/<бренд>, открытые для индекса (SEO-пачка 2, 08.12.2026, п. 1). Остальные store остаются noindex, вне sitemap. Источник: отчёт Аналитика malllist/seo (redev-old-pages-28.json): старые адреса redevelopment.pro/minsk/tc/store/<бренд> с показами в Google за 09.11–06.12.2026, только живые подборки (не из RETIRED_TC_STORE_SLUGS). Править вместе с vercel.json (заголовок X-Robots-Tag для /minsk/tc/store/*), сверяет тест tradeCenterStoreHubs.test.ts. Дополнение 09.12.2026 (пачка 3): ещё 29 брендов с показами, не попавших в первую выгрузку GSC (она была обрезана до 400 строк); источник old-prod-748-0909.csv.",
   "slugs": [
     "a-studio",
     "a4",
@@ -104,6 +104,35 @@
     "rybachte-s-nami",
     "sela",
     "selivan-coffee",
-    "sportmaster"
+    "sezzar",
+    "shisu",
+    "shveynaya-furnitura",
+    "silomer-grusha-boxer",
+    "solovyova-jewelry",
+    "soroka",
+    "sosedi",
+    "sportmaster",
+    "stalnaya-liniya",
+    "states",
+    "streetwear-mks1",
+    "sun-optic",
+    "svetilniki-rozetki",
+    "tandyr",
+    "the-shmotki-autlet",
+    "togas",
+    "tym",
+    "ura",
+    "vape-king",
+    "vape-x",
+    "versia",
+    "vipp",
+    "vrpoint",
+    "yulana",
+    "yumyum",
+    "yuyan",
+    "zest",
+    "zolotov",
+    "zov",
+    "zyalenaya-krama"
   ]
 }
