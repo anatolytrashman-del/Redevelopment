@@ -11,9 +11,8 @@ import { SiteBrandLogo } from '../components/layout/SiteBrandLogo';
 import docHtml from '../content/legal/requisites.html?raw';
 import { SITES } from '../lib/sites';
 
-const TITLE = 'Реквизиты — redevelopment.pro';
-const DESCRIPTION =
-  'Реквизиты ИП Трэшмен Анатолий — правообладателя платформы redevelopment.pro.';
+const TITLE = 'Реквизиты';
+const DESCRIPTION = 'Реквизиты правообладателя онлайн-платформы.';
 const URL = `${SITES.offices.origin}/requisites`;
 const LAST_UPDATED = '2026-10-14';
 
