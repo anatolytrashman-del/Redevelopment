@@ -5,7 +5,8 @@ import {
   CATALOG_DOMAIN_SPLIT_ENABLED,
   normalizeSiteMode,
 } from './src/lib/sites';
-import { analyticsRedirectUrl } from './src/lib/analyticsMove';
+import { analyticsRedirectUrl, isAnalyticsPath } from './src/lib/analyticsMove';
+import { platformSunsetRedirect } from './src/lib/platformSunset';
 import {
   RETIRED_TC_STORE_SLUGS,
   catalogPathShouldRedirectHome,
@@ -263,14 +264,21 @@ function isMallsSitePath(pathname: string): boolean {
 function isOfficesSitePath(pathname: string): boolean {
   const normalized = normalizePathname(pathname);
   if (normalized === '/' || normalized === '') return true;
-  if (normalized === '/privacy') return true;
+  if (normalized === '/privacy' || normalized === '/offer' || normalized === '/requisites') return true;
+  if (normalized === '/license/zuev' || normalized.startsWith('/license/')) return true;
   if (normalized === '/favorites' || normalized.startsWith('/favorites/')) return true;
   if (normalized === '/minsk/bc' || normalized.startsWith('/minsk/bc/')) return true;
   if (normalized === '/minsk/bcminsk' || normalized.startsWith('/minsk/bcminsk/')) return true;
   if (normalized === '/bc' || normalized.startsWith('/bc/')) return true;
   if (normalized === '/minsk/minsk-mir' || normalized.startsWith('/minsk/minsk-mir/')) return true;
   if (normalized === '/rayon-minsk-mir') return true;
-  if (normalized === '/minsk/analytics' || normalized === '/minsk/analytics/ofisy' || normalized.startsWith('/minsk/analytics/ofisy/')) {
+  if (
+    normalized === '/minsk/analytics' ||
+    normalized === '/minsk/analytics/ofisy' ||
+    normalized.startsWith('/minsk/analytics/ofisy/') ||
+    normalized === '/minsk/analytics/metodika' ||
+    normalized.startsWith('/minsk/analytics/metodika/')
+  ) {
     return true;
   }
   if (normalized === '/api' || normalized.startsWith('/api/')) return true;
@@ -469,8 +477,8 @@ export default async function middleware(request: Request) {
     if (normalized === '/minsk' || normalized === '/minsk/bc') {
       return Response.redirect(withSearch('/', url), 308);
     }
-    // Офисная аналитика живёт здесь. Торговые уходят на malllist, склады и
-    // прочие сегменты — на redevelopment, одним 308 и без хвостового слэша.
+    // Офисная аналитика и методика живут здесь. Торговые и аналитика Минск Мира
+    // уходят на malllist, склады и районы — на ближайшую страницу офисов.
     const officesAnalytics = analyticsRedirectUrl(host, pathname);
     if (officesAnalytics) return Response.redirect(officesAnalytics + url.search, 308);
     if (pathname === '/robots.txt') {
@@ -521,6 +529,16 @@ export default async function middleware(request: Request) {
       return next();
     }
   }
+
+  // Публичные страницы redevelopment.pro — один 308 на живой адрес нового домена.
+  // Аналитика тоже 308, не 301 из crossDomainRedirect: иначе www-правило и
+  // middleware дают разный код, а цель должна быть конечной страницей.
+  if (isAnalyticsPath(pathname)) {
+    const analyticsTo = analyticsRedirectUrl(host, pathname);
+    if (analyticsTo) return Response.redirect(analyticsTo + url.search, 308);
+  }
+  const sunsetTo = platformSunsetRedirect(host, pathname);
+  if (sunsetTo) return Response.redirect(sunsetTo + url.search, 308);
 
   // Старые адреса каталогов на redevelopment.pro: один 308 до конечного адреса (раздел 8 аудита).
   {

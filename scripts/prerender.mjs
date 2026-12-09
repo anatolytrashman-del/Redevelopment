@@ -227,12 +227,9 @@ const MINSK_MIR_TOPIC_SLUGS = ['biznes-centr', 'kovorking', 'kupit-ofis', 'arend
 // повторится на других лендингах объектов — добавлять их сюда по
 // одному, не переводить всю сотню сразу.
 const ALWAYS_FULL_RENDER_PATHS = new Set([
-  // Корень платформы (PlatformHomePage, 2026-10-11): на проде / ещё 307→/minsk,
-  // поэтому fetchPathLive('/') не копирует; без честного рендера в preview
-  // остаётся голый SPA-шелл, а залипший 307 в браузере уводит на хаб.
-  '',
+  // Корень и /minsk/one на redevelopment.pro больше не снимаем: это 308
+  // на officelist.pro, а статический HTML обогнал бы редирект.
   'minsk/minsk-mir',
-  'minsk/one',
   // Посадочные гида — на officelist; копия с платформы даёт 301.
   ...MINSK_MIR_TOPIC_SLUGS.map((s) => `minsk/minsk-mir/${s}`),
   // Хабы с CatalogTopNav на officelist: иначе быстрый режим копирует старый
@@ -292,16 +289,9 @@ const MOVED_ANALYTICS_PRERENDER = new Set([
 ]);
 
 const STATIC_PATHS = [
-  'minsk',
-  'privacy',
-  'minsk/analytics',
-  'minsk/analytics/metodika',
-  'minsk/analytics/sklady/arenda',
-  'minsk/analytics/sklady/prodazha',
-  'minsk/analytics/mashinomesta/arenda',
-  'minsk/analytics/mashinomesta/prodazha',
-  'minsk/analytics/minsk-mir',
-  'minsk/analytics/rajony',
+  // Публичные страницы redevelopment.pro (хаб города, privacy, аналитика
+  // складов и районов) больше не пререндерим: статический HTML ответил бы
+  // 200 раньше 308. Методика офисов входит в OFFICE_ANALYTICS_PRERENDER.
   'minsk/minsk-mir',
   ...MINSK_MIR_TOPIC_SLUGS.map((s) => `minsk/minsk-mir/${s}`),
   'minsk/bc',
@@ -1199,6 +1189,9 @@ async function main() {
     : IS_OFFICES_DEPLOY
       ? [
           'privacy',
+          'offer',
+          'requisites',
+          'license/zuev',
           ...OFFICE_ANALYTICS_PRERENDER,
           ...STATIC_PATHS.filter(
             (p) =>
@@ -1210,9 +1203,7 @@ async function main() {
           ...(await bcCatalogPaths()),
         ]
       : [
-          // '' = / — главная платформы модулей (см. ALWAYS_FULL_RENDER_PATHS).
-          '',
-          ...landingPaths,
+          // Публичное на redevelopment.pro — 308, в dist его не кладём.
           ...(includeBcOnPlatform ? await bcCatalogPaths() : []),
           ...(includeTcOnPlatform ? tradeCenterCatalogPaths() : []),
           ...STATIC_PATHS.filter((p) => {
@@ -1262,10 +1253,8 @@ async function main() {
   const criticalPaths = IS_MALLS_DEPLOY
     ? new Set(['privacy', 'minsk/tc', ...MALL_ANALYTICS_PRERENDER])
     : IS_OFFICES_DEPLOY
-      ? new Set(['privacy', 'minsk/bc', 'minsk/minsk-mir', ...OFFICE_ANALYTICS_PRERENDER])
+      ? new Set(['privacy', 'offer', 'requisites', 'license/zuev', 'minsk/bc', 'minsk/minsk-mir', ...OFFICE_ANALYTICS_PRERENDER])
       : new Set([
-          '',
-          ...landingPaths,
           ...STATIC_PATHS.filter((p) => {
             if (MOVED_ANALYTICS_PRERENDER.has(p)) return false;
             if (!includeBcOnPlatform && (p === 'minsk/bc' || p.startsWith('minsk/bc/'))) return false;

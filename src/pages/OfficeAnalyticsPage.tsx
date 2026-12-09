@@ -383,7 +383,6 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
       : 'Медианная цена продажи офисов в Минске по районам и типу здания — по объявлениям Kufar, Realt, Domovita, Garantiruem и Pro-N, плюс детальный разбор по бизнес-центрам.';
   const url = analyticsCanonicalUrl(`/minsk/analytics/ofisy/${deal === 'rent' ? 'arenda' : 'prodazha'}`);
   const officeIndexUrl = analyticsCanonicalUrl('/minsk/analytics', 'offices');
-  const platformIndexUrl = analyticsCanonicalUrl('/minsk/analytics', 'platform');
 
   // Вынесено из useEffect в useMemo — раньше собиралось только для JSON-LD,
   // теперь тот же массив ещё и рендерится видимым блоком «Частые вопросы»
@@ -742,10 +741,6 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
                   Источник
                 </a>
               )}
-              {' · '}
-              <a href={platformIndexUrl} className="text-primary-hover hover:underline">
-                Реестр по всем сегментам
-              </a>
             </p>
           </section>
         )}
@@ -1274,14 +1269,6 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
               style={glassCardShadow}
             >
               <span className="font-medium text-ink">Торговые помещения и ПСН</span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
-            </a>
-            <a
-              href={analyticsCanonicalUrl(`/minsk/analytics/sklady/${deal === 'rent' ? 'arenda' : 'prodazha'}`)}
-              className={cn('flex items-center justify-between gap-2 p-4 transition-colors hover:border-primary/40', glassCardClass)}
-              style={glassCardShadow}
-            >
-              <span className="font-medium text-ink">Склады</span>
               <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
             </a>
             <Link

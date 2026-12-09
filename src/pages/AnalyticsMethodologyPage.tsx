@@ -7,7 +7,7 @@ import { MIN_RELIABLE_N } from '../data/marketSnapshots';
 
 const TITLE = 'Методика расчёта — аналитика рынка коммерческой недвижимости';
 const DESCRIPTION = 'Как мы собираем и считаем ставки аренды и цены продажи коммерческой недвижимости в Минске.';
-const URL = 'https://redevelopment.pro/minsk/analytics/metodika';
+const URL = 'https://officelist.pro/minsk/analytics/metodika';
 const LAST_UPDATED = '2026-09-07';
 
 export function AnalyticsMethodologyPage() {
@@ -15,8 +15,8 @@ export function AnalyticsMethodologyPage() {
     setGenericPageMeta({ title: TITLE, description: DESCRIPTION, url: URL, ogType: 'article' });
     setOrganizationJsonLd(false);
     setBreadcrumbJsonLd([
-      { name: 'Минск', url: 'https://redevelopment.pro/minsk' },
-      { name: 'Аналитика рынка', url: 'https://redevelopment.pro/minsk/analytics' },
+      { name: 'Бизнес-центры Минска', url: 'https://officelist.pro/' },
+      { name: 'Аналитика офисов', url: 'https://officelist.pro/minsk/analytics' },
       { name: 'Методика' },
     ]);
     setArticleJsonLd({
@@ -32,8 +32,8 @@ export function AnalyticsMethodologyPage() {
     <div className="min-h-svh bg-bg">
       <div className="border-b border-border py-5">
         <div className="mx-auto flex max-w-5xl items-center justify-center px-4 sm:px-8">
-          <Link to="/minsk" className="text-lg font-extrabold tracking-wide text-ink">
-            <span className="font-black text-primary">RED</span>EVELOPMENT
+          <Link to="/" className="text-lg font-extrabold tracking-wide text-ink">
+            Office<span className="text-primary">List</span>
           </Link>
         </div>
       </div>

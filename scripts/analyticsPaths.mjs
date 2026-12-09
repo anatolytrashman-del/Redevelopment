@@ -1,12 +1,13 @@
 // Списки публичных страниц аналитики для пререндера и sitemap.
 // Классификация и редиректы — src/lib/analyticsMove.ts (тест сверяет списки).
 //
-// Хаб /minsk/analytics на каждом домене свой: на officelist — вход в офисы,
-// на malllist — во торговые помещения, на redevelopment — сводка всех сегментов.
+// Хаб /minsk/analytics на officelist — вход в офисы, на malllist — в торговлю.
+// Методика живёт на officelist. На redevelopment публичной аналитики больше нет.
 // Голого /ofisy и /torgovye нет: живые страницы — arenda и prodazha.
 
 export const OFFICE_ANALYTICS_PAGES = [
   '/minsk/analytics',
+  '/minsk/analytics/metodika',
   '/minsk/analytics/ofisy/arenda',
   '/minsk/analytics/ofisy/prodazha',
 ];
@@ -17,17 +18,8 @@ export const MALL_ANALYTICS_PAGES = [
   '/minsk/analytics/torgovye/prodazha',
 ];
 
-/** Страницы, которые остаются на redevelopment.pro. */
-export const PLATFORM_ANALYTICS_PAGES = [
-  '/minsk/analytics',
-  '/minsk/analytics/metodika',
-  '/minsk/analytics/sklady/arenda',
-  '/minsk/analytics/sklady/prodazha',
-  '/minsk/analytics/mashinomesta/arenda',
-  '/minsk/analytics/mashinomesta/prodazha',
-  '/minsk/analytics/minsk-mir',
-  '/minsk/analytics/rajony',
-];
+/** На redevelopment публичной аналитики не осталось (308 на профильные домены). */
+export const PLATFORM_ANALYTICS_PAGES = [];
 
 /** Пути без ведущего слэша — для scripts/prerender.mjs. */
 export function prerenderPaths(pages) {

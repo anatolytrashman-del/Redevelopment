@@ -8,7 +8,7 @@
 // `redirects.malls` / `redirects.offices` в domain-split.json
 // (см. docs/domain-split.md). Пока всё false, каталоги живут на платформе.
 import domainSplit from '../data/domain-split.json';
-import { analyticsRedirectUrl, isAnalyticsPath, movedAnalyticsOwner } from './analyticsMove';
+import { analyticsCanonicalUrl, analyticsRedirectUrl, isAnalyticsPath, movedAnalyticsOwner } from './analyticsMove';
 
 // vite.config.ts define; объявлено здесь, потому что middleware.ts импортирует
 // этот файл и tsconfig.middleware не подхватывает src/vite-env.d.ts.
@@ -136,6 +136,7 @@ export function siteIdForPath(pathname: string): PublicSiteId {
 /** Абсолютный URL публичного пути на «своём» домене после сплита. */
 export function absolutePublicUrl(path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;
+  if (isAnalyticsPath(normalized)) return analyticsCanonicalUrl(normalized);
   const siteId = siteIdForPath(normalized);
   if (siteId === 'offices' && REDIRECT_OFFICES_ENABLED) return `${OFFICES.origin}${normalized}`;
   if (siteId === 'malls' && REDIRECT_MALLS_ENABLED) return `${MALLS.origin}${normalized}`;

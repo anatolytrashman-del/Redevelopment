@@ -2814,7 +2814,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://officelist.pro/minsk/analytics/ofisy/:path*",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -2858,7 +2858,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://malllist.pro/minsk/analytics/torgovye/:path*",
+      "destination": "https://malllist.pro/minsk/analytics/torgovye/arenda",
       "permanent": true
     },
     {
@@ -2869,7 +2869,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/metodika",
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
       "permanent": true
     },
     {
@@ -2880,7 +2880,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/minsk-mir",
+      "destination": "https://malllist.pro/minsk/analytics",
       "permanent": true
     },
     {
@@ -2891,7 +2891,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/rajony",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -2902,7 +2902,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -2913,7 +2913,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/prodazha",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/prodazha",
       "permanent": true
     },
     {
@@ -2924,7 +2924,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -2935,7 +2935,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/prodazha",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/prodazha",
       "permanent": true
     },
     {
@@ -2946,7 +2946,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -2957,7 +2957,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -2968,7 +2968,7 @@
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/:path*",
+      "destination": "https://officelist.pro/minsk/analytics",
       "permanent": true
     },
     {
@@ -3023,18 +3023,7 @@
           "value": "officelist.pro"
         }
       ],
-      "destination": "https://malllist.pro/minsk/analytics/torgovye/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/minsk/analytics/metodika{/}?",
-      "has": [
-        {
-          "type": "host",
-          "value": "officelist.pro"
-        }
-      ],
-      "destination": "https://redevelopment.pro/minsk/analytics/metodika",
+      "destination": "https://malllist.pro/minsk/analytics/torgovye/arenda",
       "permanent": true
     },
     {
@@ -3045,7 +3034,7 @@
           "value": "officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/minsk-mir",
+      "destination": "https://malllist.pro/minsk/analytics",
       "permanent": true
     },
     {
@@ -3056,7 +3045,7 @@
           "value": "officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/rajony",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3067,7 +3056,7 @@
           "value": "officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3078,7 +3067,7 @@
           "value": "officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/prodazha",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/prodazha",
       "permanent": true
     },
     {
@@ -3089,7 +3078,7 @@
           "value": "officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3100,7 +3089,7 @@
           "value": "officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/prodazha",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/prodazha",
       "permanent": true
     },
     {
@@ -3111,7 +3100,7 @@
           "value": "officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3122,7 +3111,7 @@
           "value": "officelist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3177,7 +3166,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://malllist.pro/minsk/analytics/torgovye/:path*",
+      "destination": "https://malllist.pro/minsk/analytics/torgovye/arenda",
       "permanent": true
     },
     {
@@ -3221,7 +3210,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://officelist.pro/minsk/analytics/ofisy/:path*",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3232,7 +3221,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/metodika",
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
       "permanent": true
     },
     {
@@ -3243,7 +3232,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/minsk-mir",
+      "destination": "https://malllist.pro/minsk/analytics",
       "permanent": true
     },
     {
@@ -3254,7 +3243,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/rajony",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3265,7 +3254,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3276,7 +3265,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/prodazha",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/prodazha",
       "permanent": true
     },
     {
@@ -3287,7 +3276,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3298,7 +3287,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/prodazha",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/prodazha",
       "permanent": true
     },
     {
@@ -3309,7 +3298,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3320,7 +3309,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3331,7 +3320,7 @@
           "value": "www.malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/:path*",
+      "destination": "https://officelist.pro/minsk/analytics",
       "permanent": true
     },
     {
@@ -3386,7 +3375,7 @@
           "value": "malllist.pro"
         }
       ],
-      "destination": "https://officelist.pro/minsk/analytics/ofisy/:path*",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3397,7 +3386,7 @@
           "value": "malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/metodika",
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
       "permanent": true
     },
     {
@@ -3408,7 +3397,7 @@
           "value": "malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/minsk-mir",
+      "destination": "https://malllist.pro/minsk/analytics",
       "permanent": true
     },
     {
@@ -3419,7 +3408,7 @@
           "value": "malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/rajony",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3430,7 +3419,7 @@
           "value": "malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3441,7 +3430,7 @@
           "value": "malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/prodazha",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/prodazha",
       "permanent": true
     },
     {
@@ -3452,7 +3441,7 @@
           "value": "malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3463,7 +3452,7 @@
           "value": "malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/prodazha",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/prodazha",
       "permanent": true
     },
     {
@@ -3474,7 +3463,7 @@
           "value": "malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3485,7 +3474,7 @@
           "value": "malllist.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3496,7 +3485,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics",
+      "destination": "https://officelist.pro/minsk/analytics",
       "permanent": true
     },
     {
@@ -3507,7 +3496,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/metodika",
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
       "permanent": true
     },
     {
@@ -3518,7 +3507,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/minsk-mir",
+      "destination": "https://malllist.pro/minsk/analytics",
       "permanent": true
     },
     {
@@ -3529,7 +3518,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/rajony",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3540,7 +3529,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3551,7 +3540,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/prodazha",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/prodazha",
       "permanent": true
     },
     {
@@ -3562,7 +3551,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3573,7 +3562,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/prodazha",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/prodazha",
       "permanent": true
     },
     {
@@ -3584,7 +3573,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3595,7 +3584,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3639,7 +3628,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://officelist.pro/minsk/analytics/ofisy/:path*",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3683,7 +3672,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://malllist.pro/minsk/analytics/torgovye/:path*",
+      "destination": "https://malllist.pro/minsk/analytics/torgovye/arenda",
       "permanent": true
     },
     {
@@ -3727,7 +3716,7 @@
           "value": "redevelopment.pro"
         }
       ],
-      "destination": "https://officelist.pro/minsk/analytics/ofisy/:path*",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3771,7 +3760,7 @@
           "value": "redevelopment.pro"
         }
       ],
-      "destination": "https://malllist.pro/minsk/analytics/torgovye/:path*",
+      "destination": "https://malllist.pro/minsk/analytics/torgovye/arenda",
       "permanent": true
     },
     {
@@ -3782,7 +3771,7 @@
           "value": "redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/sklady/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3793,7 +3782,7 @@
           "value": "redevelopment.pro"
         }
       ],
-      "destination": "https://redevelopment.pro/minsk/analytics/mashinomesta/arenda",
+      "destination": "https://officelist.pro/minsk/analytics/ofisy/arenda",
       "permanent": true
     },
     {
@@ -3819,7 +3808,7 @@
       "permanent": true
     },
     {
-      "source": "/((?!minsk/tc/store(?:/|$)|minsk/(?:bc|bcminsk)/(?:depart|metodika)/?$).*)",
+      "source": "/((?!$|privacy/?$|offer/?$|requisites/?$|license(?:/.*)?$|minsk(?:/.*)?$|(?!admin/?$|api/?$|plan/?$|tz/?$|estimate/?$|summary/?$|business-upload/?$|favorites/?$|platform/?$|tasks/?$|pitch/?$|420/?$|assets/?$|fonts/?$|images/?$|icons/?$|og/?$|data/?$)[a-z0-9-]+/?$|minsk/tc/store(?:/|$)|minsk/(?:bc|bcminsk)/(?:depart|metodika)/?$).*)",
       "has": [
         {
           "type": "host",

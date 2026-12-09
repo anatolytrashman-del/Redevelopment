@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import vercelConfig from '../../vercel.json';
 import { catalogPathShouldRedirectHome, RETIRED_TC_STORE_SLUGS, type CatalogSlugs } from './catalogGone';
 import { analyticsRedirectUrl } from './analyticsMove';
+import { platformSunsetRedirect } from './platformSunset';
 import slugSnapshot from './fixtures/catalog-slugs.snapshot.json';
 
 const SLUGS = slugSnapshot as CatalogSlugs;
@@ -47,6 +48,8 @@ function middlewareRedirect(urlStr: string): string | null {
   const host = u.host.replace(/^www\./, '');
   const analytics = analyticsRedirectUrl(u.host, u.pathname);
   if (analytics) return analytics + u.search;
+  const sunset = platformSunsetRedirect(u.host, u.pathname);
+  if (sunset) return sunset + u.search;
   const n = norm(u.pathname);
   if (host === 'malllist.pro') {
     if (n === '/minsk' || n === '/minsk/tc') return `https://malllist.pro/${u.search}`;
@@ -165,7 +168,15 @@ describe('цепочки редиректов: www и apex в один шаг', 
       ['https://malllist.pro/minsk/analytics/torgovye/arenda/', 'https://malllist.pro/minsk/analytics/torgovye/arenda'],
       ['https://www.officelist.pro/minsk/bcminsk/depart', 'https://officelist.pro/minsk/bcminsk/depart'],
       ['https://www.officelist.pro/minsk/bcminsk/metodika/', 'https://officelist.pro/minsk/bcminsk/metodika'],
-      ['https://www.officelist.pro/minsk/analytics/sklady/arenda/', 'https://redevelopment.pro/minsk/analytics/sklady/arenda'],
+      ['https://www.officelist.pro/minsk/analytics/sklady/arenda/', 'https://officelist.pro/minsk/analytics/ofisy/arenda'],
+      ['https://redevelopment.pro/', 'https://officelist.pro/'],
+      ['https://www.redevelopment.pro/', 'https://officelist.pro/'],
+      ['https://www.redevelopment.pro/minsk/', 'https://officelist.pro/'],
+      ['https://redevelopment.pro/privacy/', 'https://officelist.pro/privacy'],
+      ['https://www.redevelopment.pro/minsk/one/', 'https://officelist.pro/'],
+      ['https://redevelopment.pro/minsk/analytics/metodika/', 'https://officelist.pro/minsk/analytics/metodika'],
+      ['https://www.redevelopment.pro/minsk/analytics/minsk-mir', 'https://malllist.pro/minsk/analytics'],
+      ['https://redevelopment.pro/minsk/analytics/rajony/', 'https://officelist.pro/minsk/analytics/ofisy/arenda'],
       ['https://www.malllist.pro/minsk/analytics/ofisy/arenda', 'https://officelist.pro/minsk/analytics/ofisy/arenda'],
       ['https://www.officelist.pro/minsk', 'https://officelist.pro/'],
     ];
@@ -173,6 +184,53 @@ describe('цепочки редиректов: www и apex в один шаг', 
       const r = simulate(from);
       expect(r.hops.length, from).toBe(1);
       expect(r.final, from).toBe(to);
+    }
+  });
+
+  it('публичные страницы redevelopment.pro — один переход на живой адрес', () => {
+    const office = 'https://officelist.pro';
+    const mall = 'https://malllist.pro';
+    const cases: Array<[string, string]> = [
+      ['/', `${office}/`],
+      ['/minsk', `${office}/`],
+      ['/minsk/one', `${office}/`],
+      ['/minsk/some-object', `${office}/`],
+      ['/privacy', `${office}/privacy`],
+      ['/offer', `${office}/offer`],
+      ['/requisites', `${office}/requisites`],
+      ['/license/zuev', `${office}/license/zuev`],
+      ['/minsk/analytics', `${office}/minsk/analytics`],
+      ['/minsk/analytics/metodika', `${office}/minsk/analytics/metodika`],
+      ['/minsk/analytics/metodika/extra', `${office}/minsk/analytics/metodika`],
+      ['/minsk/analytics/sklady', `${office}/minsk/analytics/ofisy/arenda`],
+      ['/minsk/analytics/sklady/arenda', `${office}/minsk/analytics/ofisy/arenda`],
+      ['/minsk/analytics/sklady/prodazha', `${office}/minsk/analytics/ofisy/prodazha`],
+      ['/minsk/analytics/sklady/arenda/extra', `${office}/minsk/analytics/ofisy/arenda`],
+      ['/minsk/analytics/mashinomesta', `${office}/minsk/analytics/ofisy/arenda`],
+      ['/minsk/analytics/mashinomesta/prodazha', `${office}/minsk/analytics/ofisy/prodazha`],
+      ['/minsk/analytics/minsk-mir', `${mall}/minsk/analytics`],
+      ['/minsk/analytics/minsk-mir/extra', `${mall}/minsk/analytics`],
+      ['/minsk/analytics/rajony', `${office}/minsk/analytics/ofisy/arenda`],
+      ['/minsk/analytics/rajony/extra', `${office}/minsk/analytics/ofisy/arenda`],
+      ['/minsk/analytics/unknown', `${office}/minsk/analytics`],
+      ['/legacy-slug', `${office}/`],
+    ];
+    for (const [path, dest] of cases) {
+      for (const host of ['redevelopment.pro', 'www.redevelopment.pro']) {
+        for (const slash of path === '/' ? [''] : ['', '/']) {
+          const from = `https://${host}${path}${slash}`;
+          const r = simulate(from);
+          expect(r.hops.length, from).toBe(1);
+          expect(r.final, from).toBe(dest);
+        }
+      }
+    }
+    for (const path of ['/admin', '/admin/leads', '/api/foo', '/plan/token', '/tz/t', '/estimate/t', '/summary/t', '/business-upload', '/favorites/abc']) {
+      const apex = simulate(`https://redevelopment.pro${path}`);
+      expect(apex.hops, path).toEqual([]);
+      const www = simulate(`https://www.redevelopment.pro${path}`);
+      expect(www.final, path).toBe(`https://redevelopment.pro${path}`);
+      expect(www.hops.length, path).toBeLessThanOrEqual(1);
     }
   });
 
