@@ -171,13 +171,13 @@ describe('308 каталогов не задевают sitemap-old и robots', (
     const tc = redirects.find(
       (rule) =>
         // store исключён: эти адреса решает middleware (308 на свою подборку или 410).
-        rule.source === '/minsk/tc/((?!store(?:/|$)).*)' &&
+        rule.source === '/minsk/tc/((?!store(?:/|$))(?:[^/]+(?:/[^/]+)*)){/}?' &&
         rule.has?.some((item) => item.type === 'host' && item.value === 'redevelopment.pro'),
     );
     const bc = redirects.find(
       (rule) =>
         // depart/metodika исключены: их решает middleware (410).
-        rule.source === '/minsk/bc/((?!(?:depart|metodika)/?$).*)' &&
+        rule.source === '/minsk/bc/((?!(?:depart|metodika)/?$)(?:[^/]+(?:/[^/]+)*)){/}?' &&
         rule.has?.some((item) => item.type === 'host' && item.value === 'redevelopment.pro'),
     );
     expect(tc).toMatchObject({

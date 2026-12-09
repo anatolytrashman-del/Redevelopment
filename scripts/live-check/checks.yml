@@ -13,13 +13,8 @@ checks:
   - id: platform-home
     kind: page
     url: https://redevelopment.pro/
-    status: 200
-    contains:
-      - Каталоги недвижимости
-    not_contains:
-      - text: Загружаем каталог
-        in: main
-    canonical: https://redevelopment.pro/
+    status: 308
+    location: https://officelist.pro/
 
   - id: offices-home
     kind: page
@@ -46,17 +41,15 @@ checks:
   - id: platform-minsk
     kind: page
     url: https://redevelopment.pro/minsk
-    status: 200
-    contains:
-      - Коммерческая недвижимость в Минске
-    canonical: https://redevelopment.pro/minsk
+    status: 308
+    location: https://officelist.pro/
 
-  # www → apex, ровно один 308
+  # www платформы — сразу на officelist, не на apex
   - id: www-platform
     kind: page
     url: https://www.redevelopment.pro/
     status: 308
-    location: https://redevelopment.pro/
+    location: https://officelist.pro/
 
   - id: www-offices
     kind: page
@@ -70,54 +63,54 @@ checks:
     status: 308
     location: https://malllist.pro/
 
-  # --- аналитика, которая живёт на redevelopment.pro ---
+  # --- аналитика с redevelopment.pro: один 308 на живую страницу ---
   - id: platform-analytics
     kind: page
     url: https://redevelopment.pro/minsk/analytics
-    status: 200
-    contains:
-      - Аналитика рынка коммерческой недвижимости Минска
-    canonical: https://redevelopment.pro/minsk/analytics
+    status: 308
+    location: https://officelist.pro/minsk/analytics
 
   - id: platform-metodika
     kind: page
     url: https://redevelopment.pro/minsk/analytics/metodika
-    status: 200
-    contains:
-      - Методика
-    canonical: https://redevelopment.pro/minsk/analytics/metodika
+    status: 308
+    location: https://officelist.pro/minsk/analytics/metodika
+
+  - id: platform-metodika-root
+    kind: page
+    url: https://redevelopment.pro/metodika
+    status: 308
+    location: https://officelist.pro/minsk/analytics/metodika
+
+  - id: www-platform-metodika-slash
+    kind: page
+    url: https://www.redevelopment.pro/metodika/
+    status: 308
+    location: https://officelist.pro/minsk/analytics/metodika
 
   - id: platform-sklady-arenda
     kind: page
     url: https://redevelopment.pro/minsk/analytics/sklady/arenda
-    status: 200
-    contains:
-      - Ставки аренды складов в Минске
-    canonical: https://redevelopment.pro/minsk/analytics/sklady/arenda
+    status: 308
+    location: https://officelist.pro/minsk/analytics/ofisy/arenda
 
   - id: platform-parking-arenda
     kind: page
     url: https://redevelopment.pro/minsk/analytics/mashinomesta/arenda
-    status: 200
-    contains:
-      - Аренда машиномест в Минске
-    canonical: https://redevelopment.pro/minsk/analytics/mashinomesta/arenda
+    status: 308
+    location: https://officelist.pro/minsk/analytics/ofisy/arenda
 
   - id: platform-minsk-mir
     kind: page
     url: https://redevelopment.pro/minsk/analytics/minsk-mir
-    status: 200
-    contains:
-      - Цены на коммерческую недвижимость в Минск Мире
-    canonical: https://redevelopment.pro/minsk/analytics/minsk-mir
+    status: 308
+    location: https://malllist.pro/minsk/analytics
 
   - id: platform-rajony
     kind: page
     url: https://redevelopment.pro/minsk/analytics/rajony
-    status: 200
-    contains:
-      - Где дороже и дешевле: районы Минска
-    canonical: https://redevelopment.pro/minsk/analytics/rajony
+    status: 308
+    location: https://officelist.pro/minsk/analytics/ofisy/arenda
 
   # --- аналитика PR #907: офисы на officelist, торговые на malllist ---
   - id: offices-analytics
@@ -233,13 +226,13 @@ checks:
     kind: page
     url: https://officelist.pro/minsk/analytics/sklady/arenda
     status: 308
-    location: https://redevelopment.pro/minsk/analytics/sklady/arenda
+    location: https://officelist.pro/minsk/analytics/ofisy/arenda
 
   - id: malls-metodika-to-platform
     kind: page
     url: https://malllist.pro/minsk/analytics/metodika
     status: 308
-    location: https://redevelopment.pro/minsk/analytics/metodika
+    location: https://officelist.pro/minsk/analytics/metodika
 
   # --- каталог: карточки и старые адреса ---
   - id: old-bc-hub
@@ -259,6 +252,24 @@ checks:
     url: https://redevelopment.pro/minsk/bc/port
     status: 308
     location: https://officelist.pro/minsk/bc/port
+
+  - id: old-bc-port-slash
+    kind: page
+    url: https://redevelopment.pro/minsk/bc/port/
+    status: 308
+    location: https://officelist.pro/minsk/bc/port
+
+  - id: www-bc-slug-slash
+    kind: page
+    url: https://www.redevelopment.pro/bc/port/
+    status: 308
+    location: https://officelist.pro/minsk/bc/port
+
+  - id: old-tc-dana-slash
+    kind: page
+    url: https://redevelopment.pro/minsk/tc/dana-mall/
+    status: 308
+    location: https://malllist.pro/minsk/tc/dana-mall
 
   - id: www-old-bc-port
     kind: page
@@ -383,9 +394,8 @@ checks:
   - id: platform-404
     kind: page
     url: https://redevelopment.pro/this-page-does-not-exist-xyz
-    status: 404
-    contains:
-      - Страница не найдена
+    status: 308
+    location: https://officelist.pro/
 
   - id: offices-404
     kind: page
@@ -410,6 +420,30 @@ checks:
       - "Sitemap: https://redevelopment.pro/sitemap.xml"
       - "Sitemap: https://redevelopment.pro/sitemap-old-urls.xml"
 
+  - id: offices-offer
+    kind: page
+    url: https://officelist.pro/offer
+    status: 200
+    contains:
+      - Лицензионное соглашение (оферта)
+    canonical: https://officelist.pro/offer
+
+  - id: offices-requisites
+    kind: page
+    url: https://officelist.pro/requisites
+    status: 200
+    contains:
+      - Реквизиты
+    canonical: https://officelist.pro/requisites
+
+  - id: offices-license
+    kind: page
+    url: https://officelist.pro/license/zuev
+    status: 200
+    contains:
+      - Лицензионный договор
+    canonical: https://officelist.pro/license/zuev
+
   - id: offices-robots
     kind: page
     url: https://officelist.pro/robots.txt
@@ -430,7 +464,7 @@ checks:
   - id: platform-sitemap
     kind: sitemap
     url: https://redevelopment.pro/sitemap.xml
-    present:
+    absent:
       - https://redevelopment.pro/
       - https://redevelopment.pro/minsk/analytics
       - https://redevelopment.pro/minsk/analytics/metodika
@@ -438,7 +472,6 @@ checks:
       - https://redevelopment.pro/minsk/analytics/mashinomesta/arenda
       - https://redevelopment.pro/minsk/analytics/minsk-mir
       - https://redevelopment.pro/minsk/analytics/rajony
-    absent:
       - https://redevelopment.pro/minsk/analytics/ofisy/arenda
       - https://redevelopment.pro/minsk/analytics/ofisy/prodazha
       - https://redevelopment.pro/minsk/analytics/torgovye/arenda
@@ -474,6 +507,12 @@ checks:
       - https://officelist.pro/minsk/bc/port
       - https://officelist.pro/minsk/bc/green-city
       - https://officelist.pro/minsk/bc/analytics
+      - https://officelist.pro/minsk/bc/guide
+      - https://officelist.pro/minsk/bc/new
+      - https://officelist.pro/minsk/bc/rating
+      - https://officelist.pro/minsk/bc/class/a
+      - https://officelist.pro/minsk/bc/district/tsentralny
+      - https://officelist.pro/minsk/bc/area/komarovka
     absent:
       - https://malllist.pro/minsk/analytics/torgovye/arenda
       - https://redevelopment.pro/minsk/analytics/ofisy/arenda

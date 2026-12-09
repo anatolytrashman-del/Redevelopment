@@ -1426,7 +1426,7 @@
       "permanent": true
     },
     {
-      "source": "/minsk/tc/((?!store(?:/|$)).*)",
+      "source": "/minsk/tc/((?!store(?:/|$))(?:[^/]+(?:/[^/]+)*)){/}?",
       "has": [
         {
           "type": "host",
@@ -1448,7 +1448,7 @@
       "permanent": true
     },
     {
-      "source": "/minsk/tc/((?!store(?:/|$)).*)",
+      "source": "/minsk/tc/((?!store(?:/|$))(?:[^/]+(?:/[^/]+)*)){/}?",
       "has": [
         {
           "type": "host",
@@ -1470,7 +1470,7 @@
       "permanent": true
     },
     {
-      "source": "/minsk/bc/((?!(?:depart|metodika)/?$).*)",
+      "source": "/minsk/bc/((?!(?:depart|metodika)/?$)(?:[^/]+(?:/[^/]+)*)){/}?",
       "has": [
         {
           "type": "host",
@@ -1525,7 +1525,7 @@
       "permanent": true
     },
     {
-      "source": "/minsk/bc/((?!(?:depart|metodika)/?$).*)",
+      "source": "/minsk/bc/((?!(?:depart|metodika)/?$)(?:[^/]+(?:/[^/]+)*)){/}?",
       "has": [
         {
           "type": "host",
@@ -1580,14 +1580,14 @@
       "permanent": true
     },
     {
-      "source": "/bc/:path*",
+      "source": "/bc/:slug{/}?",
       "has": [
         {
           "type": "host",
           "value": "redevelopment.pro"
         }
       ],
-      "destination": "https://officelist.pro/minsk/bc/:path*",
+      "destination": "https://officelist.pro/minsk/bc/:slug",
       "permanent": true
     },
     {
@@ -1602,14 +1602,14 @@
       "permanent": true
     },
     {
-      "source": "/bc/:path*",
+      "source": "/bc/:slug{/}?",
       "has": [
         {
           "type": "host",
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://officelist.pro/minsk/bc/:path*",
+      "destination": "https://officelist.pro/minsk/bc/:slug",
       "permanent": true
     },
     {

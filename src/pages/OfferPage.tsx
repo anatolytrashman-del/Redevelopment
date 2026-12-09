@@ -9,11 +9,12 @@ import {
 } from '../lib/pageMeta';
 import { SiteBrandLogo } from '../components/layout/SiteBrandLogo';
 import offerHtml from '../content/legal/offer.html?raw';
+import { SITES } from '../lib/sites';
 
 const TITLE = 'Лицензионное соглашение (оферта) — redevelopment.pro';
 const DESCRIPTION =
   'Публичная оферта на использование онлайн-платформы redevelopment.pro. Условия лицензии, модули, тарифы и обработка данных.';
-const URL = 'https://redevelopment.pro/offer';
+const URL = `${SITES.offices.origin}/offer`;
 const LAST_UPDATED = '2026-10-14';
 
 /**
@@ -43,6 +44,7 @@ export function OfferPage() {
       </div>
 
       <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-12 sm:px-8">
+        <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">Лицензионное соглашение (оферта)</h1>
         <div
           className={cn(
             'legal-doc flex flex-col gap-3 p-6 text-sm leading-relaxed text-ink sm:p-8',

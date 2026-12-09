@@ -437,18 +437,19 @@ export default async function middleware(request: Request) {
 
   // Корень сайта — в middleware (не в vercel.json): иначе на malllist
   // старый redirect "/"→"/minsk" из vercel.json срабатывал до Edge.
-  // Платформа: / отдаёт главную модулей (PlatformHomePage), без 307.
+  // Платформа: на redevelopment.pro корень — 308 на officelist, на превью — главная модулей.
   // Malllist: / — index.html (meta Вебмастера) + SPA Navigate на /minsk/tc;
   // /minsk → каталог ТЦ.
   //
-  // Явный early-return для платформенного корня: раньше здесь был 307→/minsk
-  // (oodobu до 2026-10-11). Не возвращать редирект.
-  //
-  // Preview/Vercel alias: no-store, чтобы браузер не залипал на старом 307→/minsk
-  // (владелец, 2026-10-11: «снова старая ссылка» на git-preview).
+  // Корень redevelopment.pro и www — один 308 на каталог офисов.
+  // Раньше early-return отдавал 200 (главная модулей) раньше sunset-редиректа.
+  // Превью и localhost по-прежнему отдают страницу: platformSunsetRedirect
+  // смотрит на хост и для них возвращает null.
   const isPlatformRoot =
     siteMode === 'platform' && (normalized === '/' || normalized === '');
   if (isPlatformRoot) {
+    const home = platformSunsetRedirect(host, pathname);
+    if (home) return Response.redirect(home + url.search, 308);
     return next({
       headers: {
         'Cache-Control': 'private, no-store, max-age=0, must-revalidate',
@@ -576,7 +577,11 @@ export default async function middleware(request: Request) {
   // Яндекс сразу увидели permanent redirect со старого URL.
   const cross = crossDomainRedirect(host, pathname);
   if (cross) {
-    return Response.redirect(cross, 301);
+    // С платформы каталог уходит 308, тем же кодом, что и остальные публичные
+    // адреса. Иначе /bc/<slug>/ даёт 301 вторым шагом после www→apex.
+    const bare = host.replace(/^www\./, '').toLowerCase();
+    const status = bare === 'redevelopment.pro' ? 308 : 301;
+    return Response.redirect(cross, status);
   }
 
   // robots.txt с правильным Sitemap под хост (после включения сплита).
