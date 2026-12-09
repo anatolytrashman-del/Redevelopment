@@ -168,8 +168,20 @@ const SHELL_H1 = new Set([
 ]);
 const PLATFORM_HOME_TITLE = 'Redevelopment — каталоги и умные модули для недвижимости';
 
-function visibleText(fragment) {
-  return fragment.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+/**
+ * Текст внутри фрагмента HTML. Теги снимаются до неподвижной точки: один
+ * проход `<[^>]+>` из `<scr<script>ipt>` снова собирает `<script>`.
+ * Оставшиеся `<` и `>` (незакрытый тег) убираются отдельно. В зависимостях
+ * нет HTML-парсера, поэтому так, а не через библиотеку.
+ */
+export function visibleText(fragment) {
+  let text = fragment;
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]+>/g, '');
+  } while (text !== previous);
+  return text.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
 }
 
 function canonicalPathname(html) {
