@@ -2818,6 +2818,17 @@
       "permanent": true
     },
     {
+      "source": "/minsk/tc/store{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.malllist.pro"
+        }
+      ],
+      "destination": "https://malllist.pro/",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
       "has": [
         {
