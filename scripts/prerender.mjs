@@ -1484,6 +1484,23 @@ async function main() {
               console.warn(`[prerender] /${path}: «Загружаем каталог…» не исчезла за 30с — снапшот без блоков по каталогу`);
             });
         }
+        // Аналитика офисов (/minsk/analytics/ofisy/*): срезы «По площади помещения»,
+        // «По этажу», «По станции метро», «Лидеры по числу объявлений», «Аренда vs покупка»
+        // строятся по объявлениям из базы (fetchAllBusinessCenterOffers), которые приходят
+        // позже h1. Снапшот, снятый раньше, терял эти 5 разделов (H2 18 → 13, drift 09.12.2026).
+        // Ждём появления блока «По площади помещения»; если объявлений правда нет, по таймауту
+        // повторяем рендер, на последней попытке снимаем как есть.
+        if (/^minsk\/analytics\/ofisy\//.test(path)) {
+          await page
+            .waitForFunction(
+              () => [...document.querySelectorAll('h2')].some((h) => (h.textContent || '').includes('По площади помещения')),
+              { timeout: 30_000, polling: 200 },
+            )
+            .catch((err) => {
+              if (attempt < RENDER_ATTEMPTS) throw err;
+              console.warn(`[prerender] /${path}: срезы по объявлениям не появились за 30с — снапшот без них`);
+            });
+        }
         // scripts/defer-entry-script.mjs подключает главный JS не из <head>,
         // а инлайн-лоадером после первого кадра — в живом DOM к этому
         // моменту уже висят вставленные им <script type="module">/<link
