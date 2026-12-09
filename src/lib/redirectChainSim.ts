@@ -5,7 +5,7 @@
  * Middleware моделируется отдельно (см. redirectChainSim.test.ts) по коду middleware.ts
  * и src/lib/catalogGone.ts: malllist и officelist уводят /minsk, /minsk/tc, /minsk/bc,
  * индекс /minsk/tc/store, мусорные store и удалённые карточки на «/», officelist уводит
- * /minsk/analytics/* на redevelopment.pro.
+ * аналитику офисов и торговых — на свой домен (src/lib/analyticsMove.ts).
  *
  * Сопоставление source — подмножество path-to-regexp 6, которое использует vercel.json:
  * литералы, `{/}?`, `(...)`-группы (в т.ч. с lookahead), `:name`, `:name*`, `(.*)`.

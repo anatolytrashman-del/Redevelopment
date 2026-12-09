@@ -18,6 +18,7 @@ import { fetchExternalMetrics, fetchLatestMarketSnapshots } from '../lib/marketS
 import { fetchBusinessCenters } from '../lib/businessCentersApi';
 import { fetchAllBusinessCenterOffers } from '../lib/businessCenterOffersApi';
 import { MIN_RELIABLE_N, SOURCE_LABELS, type ExternalMetric, type MarketSnapshot } from '../data/marketSnapshots';
+import { analyticsCanonicalUrl } from '../lib/analyticsMove';
 import type { BusinessCenter } from '../data/businessCenters';
 import type { BusinessCenterOffer } from '../data/businessCenterOffers';
 
@@ -380,7 +381,9 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
     deal === 'rent'
       ? 'Медианная ставка аренды офисов в Минске по районам и типу здания — по объявлениям Kufar, Realt, Domovita, Garantiruem и Pro-N, плюс детальный разбор по бизнес-центрам.'
       : 'Медианная цена продажи офисов в Минске по районам и типу здания — по объявлениям Kufar, Realt, Domovita, Garantiruem и Pro-N, плюс детальный разбор по бизнес-центрам.';
-  const url = `https://redevelopment.pro/minsk/analytics/ofisy/${deal === 'rent' ? 'arenda' : 'prodazha'}`;
+  const url = analyticsCanonicalUrl(`/minsk/analytics/ofisy/${deal === 'rent' ? 'arenda' : 'prodazha'}`);
+  const officeIndexUrl = analyticsCanonicalUrl('/minsk/analytics', 'offices');
+  const platformIndexUrl = analyticsCanonicalUrl('/minsk/analytics', 'platform');
 
   // Вынесено из useEffect в useMemo — раньше собиралось только для JSON-LD,
   // теперь тот же массив ещё и рендерится видимым блоком «Частые вопросы»
@@ -432,8 +435,8 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
     setGenericPageMeta({ title: fullTitle, description, url, ogType: 'article' });
     setOrganizationJsonLd(false);
     setBreadcrumbJsonLd([
-      { name: 'Минск', url: 'https://redevelopment.pro/minsk' },
-      { name: 'Аналитика рынка', url: 'https://redevelopment.pro/minsk/analytics' },
+      { name: 'Бизнес-центры Минска', url: 'https://officelist.pro/' },
+      { name: 'Аналитика офисов', url: officeIndexUrl },
       { name: title },
     ]);
     const modified = cwCity ? `${cwCity.period}` : new Date().toISOString().slice(0, 10);
@@ -453,14 +456,14 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
       measurementTechnique: 'Медиана и перцентили цены за м² по активным объявлениям Kufar, Realt, Domovita, Garantiruem и Pro-N, срез по месяцу',
     });
     setFaqJsonLd(faqItems);
-  }, [cwSnapshots, cwCity, faqItems, fullTitle, description, url, title]);
+  }, [cwSnapshots, cwCity, faqItems, fullTitle, description, url, title, officeIndexUrl]);
 
   return (
     <div className="min-h-svh bg-bg">
       <div className="border-b border-border py-5">
         <div className="mx-auto flex max-w-5xl items-center justify-center px-4 sm:px-8">
-          <Link to="/minsk" className="text-lg font-extrabold tracking-wide text-ink">
-            <span className="font-black text-primary">RED</span>EVELOPMENT
+          <Link to="/" className="text-lg font-extrabold tracking-wide text-ink">
+            Office<span className="text-primary">List</span>
           </Link>
         </div>
       </div>
@@ -469,9 +472,9 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium uppercase tracking-wide text-ink-faint">
             <Link to="/minsk/analytics" className="hover:text-primary-hover">
-              Аналитика рынка
+              Аналитика офисов
             </Link>{' '}
-            / Офисы / {deal === 'rent' ? 'Аренда' : 'Продажа'}
+            / {deal === 'rent' ? 'Аренда' : 'Продажа'}
           </span>
           <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">{title}</h1>
           {periodLabel && <p className="text-sm text-ink-muted">Обновлено: {periodLabel}</p>}
@@ -740,9 +743,9 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
                 </a>
               )}
               {' · '}
-              <Link to="/minsk/analytics" className="text-primary-hover hover:underline">
+              <a href={platformIndexUrl} className="text-primary-hover hover:underline">
                 Реестр по всем сегментам
-              </Link>
+              </a>
             </p>
           </section>
         )}
@@ -1181,9 +1184,9 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
           </p>
           <p className="text-sm text-ink-muted">
             Подробная методика — на{' '}
-            <Link to="/minsk/analytics/metodika" className="text-primary-hover hover:underline">
+            <a href={analyticsCanonicalUrl('/minsk/analytics/metodika')} className="text-primary-hover hover:underline">
               отдельной странице
-            </Link>
+            </a>
             . Источники: Kufar (re.kufar.by), Realt.by, Domovita (domovita.by), Garantiruem (garantiruem.by), Pro-N.by (pro-n.by)
             {externalMetrics.length > 0 && ', Твоя столица (t-s.by), Colliers International, Результативная недвижимость (belretail.by)'}.
           </p>
@@ -1265,22 +1268,22 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-bold text-ink">Смотрите также</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Link
-              to={`/minsk/analytics/torgovye/${deal === 'rent' ? 'arenda' : 'prodazha'}`}
+            <a
+              href={analyticsCanonicalUrl(`/minsk/analytics/torgovye/${deal === 'rent' ? 'arenda' : 'prodazha'}`)}
               className={cn('flex items-center justify-between gap-2 p-4 transition-colors hover:border-primary/40', glassCardClass)}
               style={glassCardShadow}
             >
               <span className="font-medium text-ink">Торговые помещения и ПСН</span>
               <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
-            </Link>
-            <Link
-              to={`/minsk/analytics/sklady/${deal === 'rent' ? 'arenda' : 'prodazha'}`}
+            </a>
+            <a
+              href={analyticsCanonicalUrl(`/minsk/analytics/sklady/${deal === 'rent' ? 'arenda' : 'prodazha'}`)}
               className={cn('flex items-center justify-between gap-2 p-4 transition-colors hover:border-primary/40', glassCardClass)}
               style={glassCardShadow}
             >
               <span className="font-medium text-ink">Склады</span>
               <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
-            </Link>
+            </a>
             <Link
               to="/minsk/bc/rating"
               className={cn('flex items-center justify-between gap-2 p-4 transition-colors hover:border-primary/40', glassCardClass)}
@@ -1289,14 +1292,14 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
               <span className="font-medium text-ink">Рейтинг лучших бизнес-центров Минска</span>
               <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
             </Link>
-            <Link
-              to="/minsk/analytics/rajony"
+            <a
+              href={analyticsCanonicalUrl('/minsk/analytics/rajony')}
               className={cn('flex items-center justify-between gap-2 p-4 transition-colors hover:border-primary/40', glassCardClass)}
               style={glassCardShadow}
             >
               <span className="font-medium text-ink">Где дороже и дешевле — сравнение районов по всем сегментам</span>
               <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
-            </Link>
+            </a>
           </div>
         </section>
 

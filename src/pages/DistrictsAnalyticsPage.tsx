@@ -13,6 +13,7 @@ import {
 import { districtHubUrl } from '../lib/businessCenterHubs';
 import { fetchLatestMarketSnapshots } from '../lib/marketSnapshotsApi';
 import { MIN_RELIABLE_N, type MarketSnapshot } from '../data/marketSnapshots';
+import { analyticsCanonicalUrl } from '../lib/analyticsMove';
 
 const TITLE = 'Где дороже и дешевле: районы Минска по аренде недвижимости';
 const DESCRIPTION =
@@ -204,13 +205,13 @@ export function DistrictsAnalyticsPage() {
           </p>
           <p className="text-sm text-ink-muted">
             Цены на продажу и подробности по каждому сегменту — на страницах{' '}
-            <Link to="/minsk/analytics/ofisy/arenda" className="text-primary-hover hover:underline">
+            <a href={analyticsCanonicalUrl('/minsk/analytics/ofisy/arenda')} className="text-primary-hover hover:underline">
               офисов
-            </Link>
+            </a>
             ,{' '}
-            <Link to="/minsk/analytics/torgovye/arenda" className="text-primary-hover hover:underline">
+            <a href={analyticsCanonicalUrl('/minsk/analytics/torgovye/arenda')} className="text-primary-hover hover:underline">
               торговых помещений
-            </Link>{' '}
+            </a>{' '}
             и{' '}
             <Link to="/minsk/analytics/sklady/arenda" className="text-primary-hover hover:underline">
               складов

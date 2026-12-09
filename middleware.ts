@@ -5,6 +5,7 @@ import {
   CATALOG_DOMAIN_SPLIT_ENABLED,
   normalizeSiteMode,
 } from './src/lib/sites';
+import { analyticsRedirectUrl } from './src/lib/analyticsMove';
 import {
   RETIRED_TC_STORE_SLUGS,
   catalogPathShouldRedirectHome,
@@ -234,6 +235,13 @@ function isMallsSitePath(pathname: string): boolean {
   if (normalized === '/privacy') return true;
   if (normalized === '/favorites' || normalized.startsWith('/favorites/')) return true;
   if (normalized === '/minsk/tc' || normalized.startsWith('/minsk/tc/')) return true;
+  if (
+    normalized === '/minsk/analytics' ||
+    normalized === '/minsk/analytics/torgovye' ||
+    normalized.startsWith('/minsk/analytics/torgovye/')
+  ) {
+    return true;
+  }
   if (normalized === '/api' || normalized.startsWith('/api/')) return true;
   if (normalized === '/_vercel' || normalized.startsWith('/_vercel/')) return true;
   if (normalized === '/.well-known' || normalized.startsWith('/.well-known/')) return true;
@@ -262,6 +270,9 @@ function isOfficesSitePath(pathname: string): boolean {
   if (normalized === '/bc' || normalized.startsWith('/bc/')) return true;
   if (normalized === '/minsk/minsk-mir' || normalized.startsWith('/minsk/minsk-mir/')) return true;
   if (normalized === '/rayon-minsk-mir') return true;
+  if (normalized === '/minsk/analytics' || normalized === '/minsk/analytics/ofisy' || normalized.startsWith('/minsk/analytics/ofisy/')) {
+    return true;
+  }
   if (normalized === '/api' || normalized.startsWith('/api/')) return true;
   if (normalized === '/_vercel' || normalized.startsWith('/_vercel/')) return true;
   if (normalized === '/.well-known' || normalized.startsWith('/.well-known/')) return true;
@@ -425,6 +436,8 @@ export default async function middleware(request: Request) {
     if (normalized === '/minsk' || normalized === '/minsk/tc') {
       return Response.redirect(withSearch('/', url), 308);
     }
+    const mallsAnalytics = analyticsRedirectUrl(host, pathname);
+    if (mallsAnalytics) return Response.redirect(mallsAnalytics + url.search, 308);
     if (pathname === '/robots.txt') {
       return new Response(`${CATALOG_ROBOTS}Sitemap: https://malllist.pro/sitemap-index.xml\n`, {
         status: 200,
@@ -456,11 +469,10 @@ export default async function middleware(request: Request) {
     if (normalized === '/minsk' || normalized === '/minsk/bc') {
       return Response.redirect(withSearch('/', url), 308);
     }
-    // P2: раздел аналитики живёт только на redevelopment.pro — внутренние
-    // ссылки officelist на /minsk/analytics/* вели в 404.
-    if (normalized === '/minsk/analytics' || normalized.startsWith('/minsk/analytics/')) {
-      return Response.redirect(new URL(normalized + url.search, 'https://redevelopment.pro'), 308);
-    }
+    // Офисная аналитика живёт здесь. Торговые уходят на malllist, склады и
+    // прочие сегменты — на redevelopment, одним 308 и без хвостового слэша.
+    const officesAnalytics = analyticsRedirectUrl(host, pathname);
+    if (officesAnalytics) return Response.redirect(officesAnalytics + url.search, 308);
     if (pathname === '/robots.txt') {
       return new Response(`${CATALOG_ROBOTS}Sitemap: https://officelist.pro/sitemap-index.xml\n`, {
         status: 200,

@@ -209,6 +209,10 @@ sitemap `https://officelist.pro/sitemap.xml` user-added, переобход 111 
 | `www.*.pro/…` | apex того же домена |
 | `officelist.pro/` | `officelist.pro/minsk/bc` |
 | `malllist.pro/` | остаётся главной MallList (без 301 на каталог) |
+| `*/minsk/analytics/ofisy…` | `officelist.pro` + тот же путь (голый `/ofisy` → `/ofisy/arenda`) |
+| `*/minsk/analytics/torgovye…` | `malllist.pro` + тот же путь (голый `/torgovye` → `/torgovye/arenda`) |
+| аналитика складов, машиномест, методики, районов, Минск Мира | остаётся на `redevelopment.pro` |
+| `www.officelist.pro/minsk/bcminsk/depart` и `metodika` | `officelist.pro/minsk/bcminsk/…` (живая страница, не главная) |
 | чужой path на каталожном домене (не статика) | `redevelopment.pro` + тот же path |
 
 Внутрикаталожные legacy-редиректы (`/minsk/bcminsk/…` → `/minsk/bc/…` в
@@ -220,7 +224,8 @@ sitemap `https://officelist.pro/sitemap.xml` user-added, переобход 111 
 
 - `/zakupki` — лендинг модуля закупок (начало платформы сервисов)
 - `/admin/*` — CRM
-- `/minsk` — хаб города, гиды районов, аналитика рынка
+- `/minsk` — хаб города и гиды районов
+- `/minsk/analytics` — сводка всех сегментов. Тот же путь на officelist — вход в офисы, на malllist — во торговые помещения. Сделки офисов и торговых помещений живут на профильных доменах; склады, машиноместа, методика, районы и Минск Мир остаются здесь
 - `/minsk/:slug` — лендинги объектов (Red One и др.)
 - токен-страницы `/plan`, `/tz`, `/estimate`, `/summary`
 - `/privacy`

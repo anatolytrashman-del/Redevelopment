@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Award, FileBarChart, Landmark, Lock } from 'lucide-react';
 import { cn } from '../lib/cn';
@@ -7,6 +7,7 @@ import { setBreadcrumbJsonLd, setDatasetJsonLd, setGenericPageMeta, setOrganizat
 import { fetchExternalMetricsBySource, fetchLatestMarketSnapshots } from '../lib/marketSnapshotsApi';
 import { MIN_RELIABLE_N, type ExternalMetric, type MarketSnapshot } from '../data/marketSnapshots';
 import { absolutePublicUrl } from '../lib/sites';
+import { analyticsCanonicalUrl } from '../lib/analyticsMove';
 // absolutePublicUrl — гид /minsk/minsk-mir на officelist
 
 const TITLE = 'Цены на коммерческую недвижимость в Минске — Redevelopment';
@@ -41,6 +42,11 @@ function formatMoney(n: number, deal: 'rent' | 'sale'): string {
 
 // Машиноместа — цена за объект целиком (usd_total), не за м², своё
 // форматирование без "/м²".
+function SegmentHref({ to, className, children }: { to: string; className: string; children: ReactNode }) {
+  if (to.startsWith('http')) return <a href={to} className={className}>{children}</a>;
+  return <Link to={to} className={className}>{children}</Link>;
+}
+
 function formatParkingMoney(n: number, deal: 'rent' | 'sale'): string {
   return `$${Math.round(n).toLocaleString('ru-RU')}${deal === 'rent' ? '/мес' : ''}`;
 }
@@ -143,11 +149,11 @@ export function MarketAnalyticsHub() {
     parkingSnapshots !== null;
   const segmentRows = useMemo(
     () => [
-      { key: 'ofisy', label: 'Офисы', url: '/minsk/analytics/ofisy', rent: cityRent, sale: citySale, unit: 'sqm' as const },
+      { key: 'ofisy', label: 'Офисы', url: analyticsCanonicalUrl('/minsk/analytics/ofisy/arenda').replace(/\/arenda$/, ''), rent: cityRent, sale: citySale, unit: 'sqm' as const },
       {
         key: 'torgovye',
         label: 'Торговые помещения и ПСН',
-        url: '/minsk/analytics/torgovye',
+        url: analyticsCanonicalUrl('/minsk/analytics/torgovye/arenda').replace(/\/arenda$/, ''),
         rent: retailCityRent,
         sale: retailCitySale,
         unit: 'sqm' as const,
@@ -297,13 +303,13 @@ export function MarketAnalyticsHub() {
                         {(row.rent?.n ?? 0) + (row.sale?.n ?? 0)}
                       </td>
                       <td className="px-3 py-2 text-right text-xs whitespace-nowrap">
-                        <Link to={`${row.url}/arenda`} className="text-primary-hover hover:underline">
+                        <SegmentHref to={`${row.url}/arenda`} className="text-primary-hover hover:underline">
                           Аренда
-                        </Link>
+                        </SegmentHref>
                         {' · '}
-                        <Link to={`${row.url}/prodazha`} className="text-primary-hover hover:underline">
+                        <SegmentHref to={`${row.url}/prodazha`} className="text-primary-hover hover:underline">
                           Продажа
-                        </Link>
+                        </SegmentHref>
                       </td>
                     </tr>
                   ))}
@@ -450,14 +456,14 @@ export function MarketAnalyticsHub() {
                 </tbody>
               </table>
             </div>
-            <Link
-              to="/minsk/analytics/ofisy/arenda"
+            <a
+              href={analyticsCanonicalUrl('/minsk/analytics/ofisy/arenda')}
               className="inline-flex w-fit items-center gap-1 text-sm text-primary-hover hover:underline"
             >
               <FileBarChart className="h-3.5 w-3.5" />
               Полный разбор по офисам — районы, сравнение с «Твоей столицей» и Colliers
               <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            </a>
           </section>
         )}
 

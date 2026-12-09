@@ -74,6 +74,15 @@ export function absoluteUrlForPath(path) {
         : normalized.replace(/^\/minsk\/bcminsk/, '/minsk/bc');
     return `${catalogOrigin('bc')}${pathOnOffices}`;
   }
+  // Офисная и торговая аналитика. Близнец — src/lib/analyticsMove.ts.
+  if (normalized === '/minsk/analytics/ofisy' || normalized.startsWith('/minsk/analytics/ofisy/')) {
+    const path = normalized === '/minsk/analytics/ofisy' ? '/minsk/analytics/ofisy/arenda' : normalized.replace(/\/$/, '');
+    return `${OFFICES_ORIGIN}${path}`;
+  }
+  if (normalized === '/minsk/analytics/torgovye' || normalized.startsWith('/minsk/analytics/torgovye/')) {
+    const path = normalized === '/minsk/analytics/torgovye' ? '/minsk/analytics/torgovye/arenda' : normalized.replace(/\/$/, '');
+    return `${MALLS_ORIGIN}${path}`;
+  }
   return `${PLATFORM_ORIGIN}${normalized}`;
 }
 

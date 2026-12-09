@@ -39,6 +39,10 @@ describe('sites / domain split', () => {
     expect(siteIdForPath('/rayon-minsk-mir')).toBe('offices');
     expect(siteIdForPath('/minsk/analytics/minsk-mir')).toBe('platform');
     expect(siteIdForPath('/minsk/analytics')).toBe('platform');
+    expect(siteIdForPath('/minsk/analytics/ofisy/arenda')).toBe('offices');
+    expect(siteIdForPath('/minsk/analytics/ofisy')).toBe('offices');
+    expect(siteIdForPath('/minsk/analytics/torgovye/prodazha')).toBe('malls');
+    expect(siteIdForPath('/minsk/analytics/sklady/arenda')).toBe('platform');
     expect(siteIdForPath('/minsk/tc')).toBe('malls');
     expect(siteIdForPath('/minsk/tc/dana-mall')).toBe('malls');
     expect(siteIdForPath('/minsk')).toBe('platform');
@@ -85,6 +89,14 @@ describe('sites / domain split', () => {
     );
     expect(crossDomainRedirect('officelist.pro', '/minsk/minsk-mir')).toBeNull();
     expect(crossDomainRedirect('redevelopment.pro', '/minsk/analytics/minsk-mir')).toBeNull();
+    expect(crossDomainRedirect('redevelopment.pro', '/minsk/analytics/ofisy/arenda')).toBe(
+      'https://officelist.pro/minsk/analytics/ofisy/arenda',
+    );
+    expect(crossDomainRedirect('www.redevelopment.pro', '/minsk/analytics/torgovye/prodazha/')).toBe(
+      'https://malllist.pro/minsk/analytics/torgovye/prodazha',
+    );
+    expect(crossDomainRedirect('officelist.pro', '/minsk/analytics')).toBeNull();
+    expect(crossDomainRedirect('malllist.pro', '/minsk/analytics/torgovye/arenda')).toBeNull();
     // Превью/localhost — без 301 на прод (иначе branch-деплой не на что смотреть).
     expect(
       crossDomainRedirect('malllist-git-cursor-tc-category-spoilers-3f99-trashman.vercel.app', '/minsk/tc/zamok'),
@@ -99,5 +111,11 @@ describe('sites / domain split', () => {
       'https://redevelopment.pro/minsk/analytics/minsk-mir',
     );
     expect(absolutePublicUrl('/minsk/analytics')).toBe('https://redevelopment.pro/minsk/analytics');
+    expect(absolutePublicUrl('/minsk/analytics/ofisy/arenda')).toBe(
+      'https://officelist.pro/minsk/analytics/ofisy/arenda',
+    );
+    expect(absolutePublicUrl('/minsk/analytics/torgovye/arenda')).toBe(
+      'https://malllist.pro/minsk/analytics/torgovye/arenda',
+    );
   });
 });

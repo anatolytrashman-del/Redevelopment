@@ -14,6 +14,7 @@ import {
 } from '../lib/pageMeta';
 import { fetchExternalMetrics, fetchLatestMarketSnapshots } from '../lib/marketSnapshotsApi';
 import { MIN_RELIABLE_N, SOURCE_LABELS, type ExternalMetric, type MarketSnapshot } from '../data/marketSnapshots';
+import { analyticsCanonicalUrl } from '../lib/analyticsMove';
 
 const UNIT_SUFFIX: Record<string, string> = {
   percent: '%',
@@ -127,7 +128,8 @@ export function RetailAnalyticsPage({ deal }: RetailAnalyticsPageProps) {
     deal === 'rent'
       ? 'Медианная ставка аренды торговых помещений и ПСН в Минске по районам и типу здания — по объявлениям Kufar, Realt, Domovita, Garantiruem и Pro-N.'
       : 'Медианная цена продажи торговых помещений и ПСН в Минске по районам и типу здания — по объявлениям Kufar, Realt, Domovita, Garantiruem и Pro-N.';
-  const url = `https://redevelopment.pro/minsk/analytics/torgovye/${deal === 'rent' ? 'arenda' : 'prodazha'}`;
+  const url = analyticsCanonicalUrl(`/minsk/analytics/torgovye/${deal === 'rent' ? 'arenda' : 'prodazha'}`);
+  const retailIndexUrl = analyticsCanonicalUrl('/minsk/analytics', 'malls');
 
   // Вынесено из useEffect в useMemo — раньше собиралось только для JSON-LD,
   // теперь тот же массив ещё и рендерится видимым блоком «Частые вопросы».
@@ -176,8 +178,8 @@ export function RetailAnalyticsPage({ deal }: RetailAnalyticsPageProps) {
     setGenericPageMeta({ title: fullTitle, description, url, ogType: 'article' });
     setOrganizationJsonLd(false);
     setBreadcrumbJsonLd([
-      { name: 'Минск', url: 'https://redevelopment.pro/minsk' },
-      { name: 'Аналитика рынка', url: 'https://redevelopment.pro/minsk/analytics' },
+      { name: 'Торговые центры Минска', url: 'https://malllist.pro/' },
+      { name: 'Аналитика торговых помещений', url: retailIndexUrl },
       { name: title },
     ]);
     const modified = city ? `${city.period}` : new Date().toISOString().slice(0, 10);
@@ -191,14 +193,14 @@ export function RetailAnalyticsPage({ deal }: RetailAnalyticsPageProps) {
       measurementTechnique: 'Медиана и перцентили цены за м² по активным объявлениям Kufar, Realt, Domovita, Garantiruem и Pro-N, срез по месяцу',
     });
     setFaqJsonLd(faqItems);
-  }, [snapshots, city, faqItems, fullTitle, description, url, title]);
+  }, [snapshots, city, faqItems, fullTitle, description, url, title, retailIndexUrl]);
 
   return (
     <div className="min-h-svh bg-bg">
       <div className="border-b border-border py-5">
         <div className="mx-auto flex max-w-5xl items-center justify-center px-4 sm:px-8">
-          <Link to="/minsk" className="text-lg font-extrabold tracking-wide text-ink">
-            <span className="font-black text-primary">RED</span>EVELOPMENT
+          <Link to="/" className="text-lg font-extrabold tracking-wide text-ink">
+            Mall<span className="text-primary">List</span>
           </Link>
         </div>
       </div>
@@ -207,9 +209,9 @@ export function RetailAnalyticsPage({ deal }: RetailAnalyticsPageProps) {
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium uppercase tracking-wide text-ink-faint">
             <Link to="/minsk/analytics" className="hover:text-primary-hover">
-              Аналитика рынка
+              Аналитика торговых помещений
             </Link>{' '}
-            / Торговые помещения / {deal === 'rent' ? 'Аренда' : 'Продажа'}
+            / {deal === 'rent' ? 'Аренда' : 'Продажа'}
           </span>
           <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">{title}</h1>
           {periodLabel && <p className="text-sm text-ink-muted">Обновлено: {periodLabel}</p>}
@@ -385,9 +387,9 @@ export function RetailAnalyticsPage({ deal }: RetailAnalyticsPageProps) {
           </p>
           <p className="text-sm text-ink-muted">
             Подробная методика — на{' '}
-            <Link to="/minsk/analytics/metodika" className="text-primary-hover hover:underline">
+            <a href={analyticsCanonicalUrl('/minsk/analytics/metodika')} className="text-primary-hover hover:underline">
               отдельной странице
-            </Link>
+            </a>
             . Источники: Kufar (re.kufar.by), Realt.by, Domovita (domovita.by), Garantiruem (garantiruem.by), Pro-N.by (pro-n.by)
             {externalMetrics.length > 0 && ', Результативная недвижимость (belretail.by)'}.
           </p>
