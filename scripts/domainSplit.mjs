@@ -83,6 +83,22 @@ export function absoluteUrlForPath(path) {
     const path = normalized === '/minsk/analytics/torgovye' ? '/minsk/analytics/torgovye/arenda' : normalized.replace(/\/$/, '');
     return `${MALLS_ORIGIN}${path}`;
   }
+  if (normalized === '/minsk/analytics' || normalized.startsWith('/minsk/analytics/')) {
+    const deal = normalized.includes('prodazha') ? 'prodazha' : 'arenda';
+    if (normalized.startsWith('/minsk/analytics/sklady') || normalized.startsWith('/minsk/analytics/mashinomesta')) {
+      return `${OFFICES_ORIGIN}/minsk/analytics/ofisy/${deal}`;
+    }
+    if (normalized === '/minsk/analytics/minsk-mir' || normalized.startsWith('/minsk/analytics/minsk-mir/')) {
+      return `${MALLS_ORIGIN}/minsk/analytics`;
+    }
+    if (normalized === '/minsk/analytics/rajony' || normalized.startsWith('/minsk/analytics/rajony/')) {
+      return `${OFFICES_ORIGIN}/minsk/analytics/ofisy/arenda`;
+    }
+    if (normalized === '/minsk/analytics/metodika' || normalized.startsWith('/minsk/analytics/metodika/')) {
+      return `${OFFICES_ORIGIN}/minsk/analytics/metodika`;
+    }
+    return `${OFFICES_ORIGIN}/minsk/analytics`;
+  }
   return `${PLATFORM_ORIGIN}${normalized}`;
 }
 

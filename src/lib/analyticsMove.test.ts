@@ -48,9 +48,22 @@ describe('аналитика: каноникал и 308', () => {
       'https://malllist.pro/minsk/analytics/torgovye/arenda',
     );
     expect(analyticsCanonicalUrl('/minsk/analytics/sklady/arenda')).toBe(
-      'https://redevelopment.pro/minsk/analytics/sklady/arenda',
+      'https://officelist.pro/minsk/analytics/ofisy/arenda',
     );
-    expect(analyticsCanonicalUrl('/minsk/analytics', 'platform')).toBe('https://redevelopment.pro/minsk/analytics');
+    expect(analyticsCanonicalUrl('/minsk/analytics/sklady/prodazha')).toBe(
+      'https://officelist.pro/minsk/analytics/ofisy/prodazha',
+    );
+    expect(analyticsCanonicalUrl('/minsk/analytics/mashinomesta/prodazha')).toBe(
+      'https://officelist.pro/minsk/analytics/ofisy/prodazha',
+    );
+    expect(analyticsCanonicalUrl('/minsk/analytics/metodika')).toBe(
+      'https://officelist.pro/minsk/analytics/metodika',
+    );
+    expect(analyticsCanonicalUrl('/minsk/analytics/minsk-mir')).toBe('https://malllist.pro/minsk/analytics');
+    expect(analyticsCanonicalUrl('/minsk/analytics/rajony')).toBe(
+      'https://officelist.pro/minsk/analytics/ofisy/arenda',
+    );
+    expect(analyticsCanonicalUrl('/minsk/analytics', 'platform')).toBe('https://officelist.pro/minsk/analytics');
     expect(analyticsCanonicalUrl('/minsk/analytics', 'offices')).toBe('https://officelist.pro/minsk/analytics');
     expect(analyticsCanonicalUrl('/minsk/analytics', 'malls')).toBe('https://malllist.pro/minsk/analytics');
   });
@@ -66,11 +79,11 @@ describe('аналитика: каноникал и 308', () => {
       ['www.redevelopment.pro', '/minsk/analytics/torgovye/prodazha/', 'https://malllist.pro/minsk/analytics/torgovye/prodazha'],
       ['officelist.pro', '/minsk/analytics/torgovye/arenda', 'https://malllist.pro/minsk/analytics/torgovye/arenda'],
       ['www.officelist.pro', '/minsk/analytics/torgovye/prodazha/', 'https://malllist.pro/minsk/analytics/torgovye/prodazha'],
-      ['officelist.pro', '/minsk/analytics/sklady/arenda/', 'https://redevelopment.pro/minsk/analytics/sklady/arenda'],
-      ['malllist.pro', '/minsk/analytics/mashinomesta/prodazha', 'https://redevelopment.pro/minsk/analytics/mashinomesta/prodazha'],
-      ['www.malllist.pro', '/minsk/analytics/metodika/', 'https://redevelopment.pro/minsk/analytics/metodika'],
-      ['officelist.pro', '/minsk/analytics/minsk-mir', 'https://redevelopment.pro/minsk/analytics/minsk-mir'],
-      ['malllist.pro', '/minsk/analytics/rajony/', 'https://redevelopment.pro/minsk/analytics/rajony'],
+      ['officelist.pro', '/minsk/analytics/sklady/arenda/', 'https://officelist.pro/minsk/analytics/ofisy/arenda'],
+      ['malllist.pro', '/minsk/analytics/mashinomesta/prodazha', 'https://officelist.pro/minsk/analytics/ofisy/prodazha'],
+      ['www.malllist.pro', '/minsk/analytics/metodika/', 'https://officelist.pro/minsk/analytics/metodika'],
+      ['officelist.pro', '/minsk/analytics/minsk-mir', 'https://malllist.pro/minsk/analytics'],
+      ['malllist.pro', '/minsk/analytics/rajony/', 'https://officelist.pro/minsk/analytics/ofisy/arenda'],
       ['redevelopment.pro', '/minsk/analytics/ofisy', 'https://officelist.pro/minsk/analytics/ofisy/arenda'],
       ['redevelopment.pro', '/minsk/analytics/torgovye/', 'https://malllist.pro/minsk/analytics/torgovye/arenda'],
     ];
@@ -86,11 +99,17 @@ describe('аналитика: каноникал и 308', () => {
     expect(analyticsRedirectUrl('malllist.pro', '/minsk/analytics')).toBeNull();
     expect(analyticsRedirectUrl('malllist.pro', '/minsk/analytics/torgovye/arenda')).toBeNull();
     expect(analyticsRedirectUrl('malllist.pro', '/minsk/analytics/torgovye/prodazha')).toBeNull();
-    expect(analyticsRedirectUrl('redevelopment.pro', '/minsk/analytics')).toBeNull();
-    expect(analyticsRedirectUrl('redevelopment.pro', '/minsk/analytics/sklady/arenda')).toBeNull();
-    expect(analyticsRedirectUrl('redevelopment.pro', '/minsk/analytics/metodika')).toBeNull();
-    expect(analyticsRedirectUrl('redevelopment.pro', '/minsk/analytics/minsk-mir')).toBeNull();
-    expect(analyticsRedirectUrl('redevelopment.pro', '/minsk/analytics/rajony')).toBeNull();
+    expect(analyticsRedirectUrl('officelist.pro', '/minsk/analytics/metodika')).toBeNull();
+    expect(analyticsRedirectUrl('redevelopment.pro', '/minsk/analytics')).toBe('https://officelist.pro/minsk/analytics');
+    expect(analyticsRedirectUrl('redevelopment.pro', '/minsk/analytics/sklady/arenda')).toBe(
+      'https://officelist.pro/minsk/analytics/ofisy/arenda',
+    );
+    expect(analyticsRedirectUrl('redevelopment.pro', '/minsk/analytics/metodika')).toBe(
+      'https://officelist.pro/minsk/analytics/metodika',
+    );
+    expect(analyticsRedirectUrl('redevelopment.pro', '/minsk/analytics/minsk-mir')).toBe(
+      'https://malllist.pro/minsk/analytics',
+    );
     expect(analyticsRedirectUrl('preview.vercel.app', '/minsk/analytics/ofisy/arenda')).toBeNull();
   });
 
@@ -99,34 +118,27 @@ describe('аналитика: каноникал и 308', () => {
     expect(analyticsRedirectUrl('www.officelist.pro', '/minsk/analytics/')).toBe('https://officelist.pro/minsk/analytics');
     expect(analyticsRedirectUrl('www.malllist.pro', '/minsk/analytics/')).toBe('https://malllist.pro/minsk/analytics');
     expect(analyticsRedirectUrl('www.redevelopment.pro', '/minsk/analytics/')).toBe(
-      'https://redevelopment.pro/minsk/analytics',
+      'https://officelist.pro/minsk/analytics',
     );
   });
 
   it('списки страниц для sitemap совпадают с классификацией', () => {
     expect(exportedList('OFFICE_ANALYTICS_PAGES')).toEqual([
       '/minsk/analytics',
+      '/minsk/analytics/metodika',
       '/minsk/analytics/ofisy/arenda',
       '/minsk/analytics/ofisy/prodazha',
     ]);
+    expect(exportedList('PLATFORM_ANALYTICS_PAGES')).toEqual([]);
     expect(exportedList('MALL_ANALYTICS_PAGES')).toEqual([
       '/minsk/analytics',
       '/minsk/analytics/torgovye/arenda',
       '/minsk/analytics/torgovye/prodazha',
     ]);
-    for (const path of exportedList('PLATFORM_ANALYTICS_PAGES')) {
-      expect(analyticsCanonicalUrl(path, 'platform')).toBe(`https://redevelopment.pro${path}`);
-    }
   });
 
-  it('sitemap платформы не содержит переехавшие URL и хранит оставшиеся', () => {
-    for (const path of ['/minsk/analytics/ofisy/arenda', '/minsk/analytics/ofisy/prodazha', '/minsk/analytics/torgovye/arenda', '/minsk/analytics/torgovye/prodazha']) {
-      expect(SITEMAP).not.toContain(`https://redevelopment.pro${path}<`);
-      expect(SITEMAP).not.toContain(`https://officelist.pro${path}<`);
-      expect(SITEMAP).not.toContain(`https://malllist.pro${path}<`);
-    }
-    for (const path of exportedList('PLATFORM_ANALYTICS_PAGES')) {
-      expect(SITEMAP).toContain(`<loc>https://redevelopment.pro${path}</loc>`);
-    }
+  it('sitemap платформы не публикует страницы redevelopment.pro', () => {
+    expect(SITEMAP).not.toContain('https://redevelopment.pro');
+    expect(SITEMAP).toContain('https://officelist.pro/minsk/minsk-mir');
   });
 });
