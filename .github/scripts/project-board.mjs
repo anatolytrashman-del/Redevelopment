@@ -116,8 +116,9 @@ async function linkedIssuesForPr(pr) {
 
 // Возвращает список целей: [{ kind:'issue'|'pr', number, nodeId, target, reason, labels }]
 async function decide() {
-  const ev = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
-  const name = env.GITHUB_EVENT_NAME;
+  // Ручной запуск передаёт событие через BOARD_EVENT_*: переменные GITHUB_* из GITHUB_ENV не переопределяются.
+  const ev = JSON.parse(fs.readFileSync(env.BOARD_EVENT_PATH || env.GITHUB_EVENT_PATH, 'utf8'));
+  const name = env.BOARD_EVENT_NAME || env.GITHUB_EVENT_NAME;
   const action = ev.action;
 
   if (name === 'issues') {

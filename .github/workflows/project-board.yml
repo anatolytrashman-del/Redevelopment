@@ -74,12 +74,12 @@ jobs:
           gh api "repos/${GITHUB_REPOSITORY}/issues/${NUMBER}" > item.json
           if [ "$KIND" = "pr" ]; then
             jq '{action:"opened", pull_request:.}' item.json > manual-event.json
-            echo "GITHUB_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
+            echo "BOARD_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
           else
             jq '{action:"opened", issue:.}' item.json > manual-event.json
-            echo "GITHUB_EVENT_NAME=issues" >> "$GITHUB_ENV"
+            echo "BOARD_EVENT_NAME=issues" >> "$GITHUB_ENV"
           fi
-          echo "GITHUB_EVENT_PATH=$PWD/manual-event.json" >> "$GITHUB_ENV"
+          echo "BOARD_EVENT_PATH=$PWD/manual-event.json" >> "$GITHUB_ENV"
 
       - name: Передвинуть карточку
         env:
