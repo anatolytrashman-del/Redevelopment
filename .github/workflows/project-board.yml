@@ -1,0 +1,86 @@
+# VR-7: доска «Боты Анатолия» (https://github.com/users/anatolytrashman-del/projects/1)
+# сама двигает карточки по колонкам Status.
+# Логика: .github/scripts/project-board.mjs
+# Секрет: ADD_TO_PROJECT_PAT (classic PAT с областью project и repo, владелец anatolytrashman-del).
+# Прод-ветка Redevelopment (она же ветка по умолчанию): claude/redevelopment-platform-prototype-oodobu. Вливание в preview в «В проде» не переводит.
+# Файл должен лежать в ветке по умолчанию: события issues и deployment_status
+# GitHub берёт только оттуда.
+
+name: Project board
+
+on:
+  issues:
+    types: [opened, assigned, labeled, unlabeled]
+  pull_request:
+    types: [opened, reopened, ready_for_review, assigned, labeled, unlabeled, closed]
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'Что двигать: issue или pr'
+        type: choice
+        options: [issue, pr]
+        default: issue
+      number:
+        description: 'Номер issue или PR для проверки'
+        required: true
+        type: string
+      dry_run:
+        description: 'Только показать целевую колонку, на доску не писать'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: project-board-${{ github.event.issue.number || github.event.pull_request.number || github.event.deployment.sha || github.run_id }}
+  cancel-in-progress: false
+
+env:
+  PROJECT_OWNER: anatolytrashman-del
+  PROJECT_NUMBER: '1'
+  PROD_BRANCHES: 'claude/redevelopment-platform-prototype-oodobu'
+
+jobs:
+  move:
+    # Из деплоев берём только успешные.
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Ручная проверка: собираем событие из номера issue/PR.
+      - name: Событие для ручного запуска
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KIND: ${{ inputs.kind }}
+          NUMBER: ${{ inputs.number }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${NUMBER}" > item.json
+          if [ "$KIND" = "pr" ]; then
+            jq '{action:"opened", pull_request:.}' item.json > manual-event.json
+            echo "GITHUB_EVENT_NAME=pull_request" >> "$GITHUB_ENV"
+          else
+            jq '{action:"opened", issue:.}' item.json > manual-event.json
+            echo "GITHUB_EVENT_NAME=issues" >> "$GITHUB_ENV"
+          fi
+          echo "GITHUB_EVENT_PATH=$PWD/manual-event.json" >> "$GITHUB_ENV"
+
+      - name: Передвинуть карточку
+        env:
+          ADD_TO_PROJECT_PAT: ${{ secrets.ADD_TO_PROJECT_PAT }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || '0' }}
+        run: node .github/scripts/project-board.mjs
