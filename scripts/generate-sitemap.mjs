@@ -20,6 +20,7 @@ import { resolve } from 'node:path';
 import { fallbackRows, offlineRows } from './_buildFallback.mjs';
 import { tradeCenterPaths } from './_tcPaths.mjs';
 import { MALL_ANALYTICS_PAGES, OFFICE_ANALYTICS_PAGES } from './analyticsPaths.mjs';
+import { appendIndexableHubs } from './officelist-indexable-hubs.mjs';
 import {
   CATALOG_DOMAIN_SPLIT_ENABLED,
   DEPLOYED_SITE_MODE,
@@ -450,6 +451,7 @@ async function main() {
       const pruned = pruneThinHubs(officesXml, hubs.keep);
       officesXml = pruned.xml;
     }
+    officesXml = appendIndexableHubs(officesXml, OFFICES_ORIGIN, today);
     // Дедуп по <loc>
     const seen = new Set();
     const blocks = [...officesXml.matchAll(/ {2}<url>\n(?:.*\n)*? {2}<\/url>\n/g)].map((m) => m[0]);
@@ -541,14 +543,12 @@ async function main() {
       if (hubs) {
         const pruned = pruneThinHubs(officesXml, hubs.keep);
         officesXml = pruned.xml;
-        writeFileSync(OFFICES_SITEMAP_PATH, officesXml);
-        console.log(
-          `[generate-sitemap] sitemap-offices.xml: ${[...officesXml.matchAll(/<loc>/g)].length} URL (тонких срезов убрано: ${pruned.removed})`,
-        );
-      } else {
-        writeFileSync(OFFICES_SITEMAP_PATH, officesXml);
-        console.log(`[generate-sitemap] sitemap-offices.xml: ${[...officesXml.matchAll(/<loc>/g)].length} URL`);
       }
+      officesXml = appendIndexableHubs(officesXml, OFFICES_ORIGIN, today);
+      writeFileSync(OFFICES_SITEMAP_PATH, officesXml);
+      console.log(
+        `[generate-sitemap] sitemap-offices.xml: ${[...officesXml.matchAll(/<loc>/g)].length} URL`,
+      );
     }
 
     // 3) Sitemap ТЦ — когда malls на своём домене (или оба).

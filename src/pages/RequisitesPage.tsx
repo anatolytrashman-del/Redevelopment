@@ -9,11 +9,12 @@ import {
 } from '../lib/pageMeta';
 import { SiteBrandLogo } from '../components/layout/SiteBrandLogo';
 import docHtml from '../content/legal/requisites.html?raw';
+import { SITES } from '../lib/sites';
 
 const TITLE = 'Реквизиты — redevelopment.pro';
 const DESCRIPTION =
   'Реквизиты ИП Трэшмен Анатолий — правообладателя платформы redevelopment.pro.';
-const URL = 'https://redevelopment.pro/requisites';
+const URL = `${SITES.offices.origin}/requisites`;
 const LAST_UPDATED = '2026-10-14';
 
 /**
@@ -42,6 +43,7 @@ export function RequisitesPage() {
       </div>
 
       <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-12 sm:px-8">
+        <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">Реквизиты</h1>
         <div
           className={cn(
             'legal-doc flex flex-col gap-3 p-6 text-sm leading-relaxed text-ink sm:p-8',

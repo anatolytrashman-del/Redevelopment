@@ -71,6 +71,8 @@ export function platformSunsetRedirect(host: string, pathname: string): string |
   if (path === '/offer') return `${OFFICE}/offer`;
   if (path === '/requisites') return `${OFFICE}/requisites`;
   if (path === '/license/zuev' || path.startsWith('/license/')) return `${OFFICE}/license/zuev`;
+  // /metodika — не карточка объекта: страница методики на officelist.
+  if (path === '/metodika') return `${OFFICE}/minsk/analytics/metodika`;
   // Лендинги объектов (/minsk/<slug>) и старые односегментные слаги.
   // Своей карточки на новых доменах нет — ближайшая живая страница: каталог офисов.
   if (path.startsWith('/minsk/') || /^\/[a-z0-9-]+$/i.test(path)) return `${OFFICE}/`;
