@@ -215,7 +215,7 @@ async function loadBoard() {
 
 async function findItem(contentNodeId) {
   const data = await gql(
-    `query($id:ID!){node(id:$id){... on Issue{projectItems(first:20){nodes{id project{id} fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}} ... on PullRequest{projectItems(first:20){nodes{id project{id} fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}}}}`,
+    `query($id:ID!){node(id:$id){... on Issue{projectItems(first:20){nodes{id project{id} fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}} ... on PullRequest{projectItems(first:20){nodes{id project{id} fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}}}`,
     { id: contentNodeId },
   );
   const items = data.node?.projectItems?.nodes || [];
