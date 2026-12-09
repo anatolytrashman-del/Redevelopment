@@ -1,0 +1,51 @@
+# Живая проверка трёх прод-сайтов после выкладки и по расписанию.
+# Секреты не нужны: смотрим только публичные URL из scripts/live-check/checks.yml.
+# schedule и deployment_status GitHub берёт с ветки по умолчанию. Пока файл
+# только в preview, доступен ручной запуск этой ветки.
+name: Live check
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Подмена origin, пары https://старый=https://новый через запятую. Пусто — домены из checks.yml.'
+        required: false
+        type: string
+        default: ''
+  deployment_status:
+  schedule:
+    # 06:30 UTC, раз в сутки
+    - cron: '30 6 * * *'
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  live:
+    # Vercel GitHub integration шлёт deployment_status на каждый деплой.
+    # Смотрим только успешный Production; ручной запуск и расписание — всегда.
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Подождать, пока алиасы улягутся
+        if: github.event_name == 'deployment_status'
+        run: sleep 60
+      - name: Проверить живые сайты
+        env:
+          LIVE_CHECK_BASE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.base || '' }}
+        run: node scripts/live-check/run.mjs
+      - name: Сохранить отчёт
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-check-report
+          path: live-check-report.md
+          if-no-files-found: warn
