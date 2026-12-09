@@ -176,7 +176,7 @@
       ]
     },
     {
-      "source": "/minsk/tc/store/((?!(?:a-studio|a4|abc|alangik|alfa-vyruchka|ali-aserina|altin-baklava|aqua-tech|art-dekor-tsvety|aura-drayv|avtograd-17|avtomat-detskih-igrushek|ay-mam|aysha|babahnem-by|bam-servis-garant|belavia|bella-italia|belorusskie-dizaynery|belwest|bufet-maksi-bis|bylectrica|calliope|cavaler|chai-eco|chaynaya-plantatsiya|cilek|cinnabon|clubmen-shop|coswick-vudlayn-parketm|denim|detskie-igrushki-i-igry|detstvo-v-luxe-by|di-permanent|drop|dveri-estet|eda|eliz|europotolok|evro-spetsodezhda|finansi-by|fog-vape-and-hookah|frantishka|gamespot|gaspadynya|gpsnavi-by|home-fashion|hotfix-soffee|interer|iziskins|klinchip|kobrinskoe-morozhenoe|kolgotki-i-chulki|kuhni-zov-stil-hauz|lady-shoes|left-and-right|legenda|lego|love-weekend|magazin-vozdushnyh-sharov|mangal-house|masstige|masterskaya-po-podgonke-shveynyh-izdeliy|mgstore-by|million-podarkov|mozza|mreo-gai-guvd-mingorispolkoma|nail-secret-studio|narcos|nartsiss|nelva|next|npm-cosmetology|obsluzhivanie-akvariumov-v-minske|ochkarik|odno-okno-administratsii-pervomayskogo-rayona-g-minska|ofiston-market|okey|oki-by|okun|opra|orbita|ossa-kozma|ostrov|ozz|panamera-grupp|parler|partsmarket-by|pervomayskiy-rayon-g-minska|pink|planeta-tsvetov|pon-pushka|poteshki-by|primula|prodoner|promsnab-plast|provape|ramonak|remont-telefonov|rocket-print|rybachte-s-nami|sela|selivan-coffee|sportmaster)$).*)",
+      "source": "/minsk/tc/store/((?!(?:a-studio|a4|abc|alangik|alfa-vyruchka|ali-aserina|altin-baklava|aqua-tech|art-dekor-tsvety|aura-drayv|avtograd-17|avtomat-detskih-igrushek|ay-mam|aysha|babahnem-by|bam-servis-garant|belavia|bella-italia|belorusskie-dizaynery|belwest|bufet-maksi-bis|bylectrica|calliope|cavaler|chai-eco|chaynaya-plantatsiya|cilek|cinnabon|clubmen-shop|coswick-vudlayn-parketm|denim|detskie-igrushki-i-igry|detstvo-v-luxe-by|di-permanent|drop|dveri-estet|eda|eliz|europotolok|evro-spetsodezhda|finansi-by|fog-vape-and-hookah|frantishka|gamespot|gaspadynya|gpsnavi-by|home-fashion|hotfix-soffee|interer|iziskins|klinchip|kobrinskoe-morozhenoe|kolgotki-i-chulki|kuhni-zov-stil-hauz|lady-shoes|left-and-right|legenda|lego|love-weekend|magazin-vozdushnyh-sharov|mangal-house|masstige|masterskaya-po-podgonke-shveynyh-izdeliy|mgstore-by|million-podarkov|mozza|mreo-gai-guvd-mingorispolkoma|nail-secret-studio|narcos|nartsiss|nelva|next|npm-cosmetology|obsluzhivanie-akvariumov-v-minske|ochkarik|odno-okno-administratsii-pervomayskogo-rayona-g-minska|ofiston-market|okey|oki-by|okun|opra|orbita|ossa-kozma|ostrov|ozz|panamera-grupp|parler|partsmarket-by|pervomayskiy-rayon-g-minska|pink|planeta-tsvetov|pon-pushka|poteshki-by|primula|prodoner|promsnab-plast|provape|ramonak|remont-telefonov|rocket-print|rybachte-s-nami|sela|selivan-coffee|sezzar|shisu|shveynaya-furnitura|silomer-grusha-boxer|solovyova-jewelry|soroka|sosedi|sportmaster|stalnaya-liniya|states|streetwear-mks1|sun-optic|svetilniki-rozetki|tandyr|the-shmotki-autlet|togas|tym|ura|vape-king|vape-x|versia|vipp|vrpoint|yulana|yumyum|yuyan|zest|zolotov|zov|zyalenaya-krama)$).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -2753,6 +2753,50 @@
     },
     {
       "source": "/minsk/bc{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/analytics{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.officelist.pro"
+        }
+      ],
+      "destination": "https://redevelopment.pro/minsk/analytics",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/analytics/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.officelist.pro"
+        }
+      ],
+      "destination": "https://redevelopment.pro/minsk/analytics/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bc/(depart|metodika){/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bcminsk/(depart|metodika){/}?",
       "has": [
         {
           "type": "host",
