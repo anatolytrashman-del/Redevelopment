@@ -23,6 +23,7 @@ import { FavoritesPage } from './pages/FavoritesPage';
 import { MinskHub } from './pages/MinskHub';
 import { PlatformHomePage } from './pages/PlatformHomePage';
 import { MarketAnalyticsHub } from './pages/MarketAnalyticsHub';
+import { SegmentAnalyticsIndex } from './pages/SegmentAnalyticsIndex';
 import { OfficeAnalyticsPage } from './pages/OfficeAnalyticsPage';
 import { RetailAnalyticsPage } from './pages/RetailAnalyticsPage';
 import { WarehouseAnalyticsPage } from './pages/WarehouseAnalyticsPage';
@@ -324,6 +325,9 @@ function MalllistRoutes() {
         element={<CatalogKindProvider kind="tc"><BusinessCentersMinskPage /></CatalogKindProvider>}
       />
       <Route path="/minsk/tc/:slug" element={<CatalogKindProvider kind="tc"><BusinessCenterDetailPage /></CatalogKindProvider>} />
+      <Route path="/minsk/analytics" element={<SegmentAnalyticsIndex segment="malls" />} />
+      <Route path="/minsk/analytics/torgovye/arenda" element={<RetailAnalyticsPage deal="rent" />} />
+      <Route path="/minsk/analytics/torgovye/prodazha" element={<RetailAnalyticsPage deal="sale" />} />
       <Route path="/favorites/:id" element={<FavoritesPage />} />
       <Route path="/privacy" element={<PrivacyPolicyPage />} />
       <Route path="/offer" element={<OfferPage />} />
@@ -374,6 +378,9 @@ function OfficelistRoutes() {
       <Route path="/minsk/minsk-mir" element={<DistrictGuidePage />} />
       <Route path="/minsk/minsk-mir/:topic" element={<MinskMirTopicPage />} />
       <Route path="/rayon-minsk-mir" element={<Navigate to="/minsk/minsk-mir" replace />} />
+      <Route path="/minsk/analytics" element={<SegmentAnalyticsIndex segment="offices" />} />
+      <Route path="/minsk/analytics/ofisy/arenda" element={<OfficeAnalyticsPage deal="rent" />} />
+      <Route path="/minsk/analytics/ofisy/prodazha" element={<OfficeAnalyticsPage deal="sale" />} />
       <Route path="/favorites/:id" element={<FavoritesPage />} />
       <Route path="/privacy" element={<PrivacyPolicyPage />} />
       <Route path="/offer" element={<OfferPage />} />

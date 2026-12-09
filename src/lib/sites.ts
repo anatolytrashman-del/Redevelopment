@@ -8,6 +8,7 @@
 // `redirects.malls` / `redirects.offices` в domain-split.json
 // (см. docs/domain-split.md). Пока всё false, каталоги живут на платформе.
 import domainSplit from '../data/domain-split.json';
+import { analyticsRedirectUrl, isAnalyticsPath, movedAnalyticsOwner } from './analyticsMove';
 
 // vite.config.ts define; объявлено здесь, потому что middleware.ts импортирует
 // этот файл и tsconfig.middleware не подхватывает src/vite-env.d.ts.
@@ -115,6 +116,8 @@ export function isOfficesDistrictPath(pathname: string): boolean {
 /** Какой сайт обслуживает pathname (по префиксу пути). */
 export function siteIdForPath(pathname: string): PublicSiteId {
   const path = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  const analyticsOwner = movedAnalyticsOwner(path);
+  if (analyticsOwner) return analyticsOwner;
   if (path === '/minsk/tc' || path.startsWith('/minsk/tc/')) return 'malls';
   if (
     path === '/minsk/bc' ||
@@ -165,6 +168,10 @@ export function crossDomainRedirect(host: string, pathname: string): string | nu
 
   const bare = host.replace(/^www\./, '').toLowerCase();
   if (!isSplitProductionHost(bare)) return null;
+
+  // Аналитика офисов и торговых — раньше www→apex и «чужой путь → платформа»,
+  // иначе www и слэш дают второй переход, а хаб каталога уезжает на redevelopment.
+  if (isAnalyticsPath(pathname)) return analyticsRedirectUrl(host, pathname);
 
   const path = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   const siteId = siteIdForPath(path);

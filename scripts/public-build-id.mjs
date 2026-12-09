@@ -55,6 +55,8 @@ const EXTRA_FILES = [
   // режимом («публичный код не менялся») и скопировали старый снапшот с 13 H2
   // вместо 18. Теперь правка логики пререндера меняет отпечаток → точечный
   // режим (public-refresh) → статика, включая аналитику, рендерится заново.
+  // Списки путей аналитики — scripts/analyticsPaths.mjs, его импортирует
+  // prerender.mjs, поэтому правка списка сама входит в этот граф.
   'scripts/prerender.mjs',
   'scripts/prerender-snapshot.mjs',
   'scripts/prerender-public-refresh.mjs',

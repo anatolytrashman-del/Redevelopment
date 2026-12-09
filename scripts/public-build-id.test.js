@@ -56,6 +56,7 @@ describe('отпечаток публичного кода', () => {
       'scripts/prerender.mjs',
       'scripts/prerender-snapshot.mjs',
       'scripts/prerender-public-refresh.mjs',
+      'scripts/analyticsPaths.mjs',
     ]) {
       expect(files).toContain(script);
     }

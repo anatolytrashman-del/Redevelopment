@@ -5,6 +5,7 @@ import { cn } from '../lib/cn';
 import { glassCardClass, glassCardShadow } from '../lib/glass';
 import { setArticleJsonLd, setBreadcrumbJsonLd, setFaqJsonLd, setGenericPageMeta } from '../lib/pageMeta';
 import { catalogSiteUrl } from '../lib/sites';
+import { analyticsCanonicalUrl } from '../lib/analyticsMove';
 import { fetchBusinessCenters, snapshotBusinessCenters } from '../lib/businessCentersApi';
 import { fetchLatestMarketSnapshots, peekLatestMarketSnapshots } from '../lib/marketSnapshotsApi';
 import { CatalogTopNav } from '../components/businessCenters/CatalogTopNav';
@@ -663,10 +664,10 @@ export function BusinessCentersGuidePage() {
               </Link>
             </li>
             <li>
-              <Link to="/minsk/analytics/rajony" className="flex items-center gap-2 text-ink hover:text-primary-hover">
+              <a href={analyticsCanonicalUrl('/minsk/analytics/rajony')} className="flex items-center gap-2 text-ink hover:text-primary-hover">
                 <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
                 Сравнение районов Минска по ставкам
-              </Link>
+              </a>
             </li>
             <li>
               <a href="https://officelist.pro/minsk/minsk-mir" className="flex items-center gap-2 text-ink hover:text-primary-hover">

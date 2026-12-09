@@ -79,6 +79,7 @@ import { extname, join, normalize } from 'node:path';
 import { computePublicBuildId } from './public-build-id.mjs';
 import { adoptBuildAssets, extractBuildBlocks } from './prerender-snapshot.mjs';
 import { needsHonestPublicRefresh as pathNeedsHonestPublicRefresh } from './prerender-public-refresh.mjs';
+import { MALL_ANALYTICS_PAGES, OFFICE_ANALYTICS_PAGES, prerenderPaths } from './analyticsPaths.mjs';
 import { stripThirdPartyAnalytics } from './stripThirdPartyAnalytics.mjs';
 import { ensureCatalogProductCredit } from './catalogFooterCredit.mjs';
 import { fallbackRows, offlineRows } from './_buildFallback.mjs';
@@ -279,15 +280,22 @@ function rewriteSnapshotForPublicOrigin(html) {
   return out;
 }
 
+const OFFICE_ANALYTICS_PRERENDER = prerenderPaths(OFFICE_ANALYTICS_PAGES);
+const MALL_ANALYTICS_PRERENDER = prerenderPaths(MALL_ANALYTICS_PAGES);
+// Сделки офисов и торговых на платформе не снимаем: статический HTML в dist
+// ответил бы 200 раньше 308 на профильный домен.
+const MOVED_ANALYTICS_PRERENDER = new Set([
+  'minsk/analytics/ofisy/arenda',
+  'minsk/analytics/ofisy/prodazha',
+  'minsk/analytics/torgovye/arenda',
+  'minsk/analytics/torgovye/prodazha',
+]);
+
 const STATIC_PATHS = [
   'minsk',
   'privacy',
   'minsk/analytics',
   'minsk/analytics/metodika',
-  'minsk/analytics/ofisy/arenda',
-  'minsk/analytics/ofisy/prodazha',
-  'minsk/analytics/torgovye/arenda',
-  'minsk/analytics/torgovye/prodazha',
   'minsk/analytics/sklady/arenda',
   'minsk/analytics/sklady/prodazha',
   'minsk/analytics/mashinomesta/arenda',
@@ -908,7 +916,10 @@ function needsHonestPublicRefresh(path, landingPathSet) {
   return pathNeedsHonestPublicRefresh(path, {
     landingPathSet,
     alwaysFullPaths: ALWAYS_FULL_RENDER_PATHS,
-    staticPaths: STATIC_PATHS,
+    // Офисная и торговая аналитика не в STATIC_PATHS платформы, но на своём
+    // деплое должны перерендериться честно: копия со старого redevelopment.pro
+    // ещё отдаёт 200 и переписала бы ссылки, которые должны остаться там.
+    staticPaths: [...STATIC_PATHS, ...OFFICE_ANALYTICS_PRERENDER, ...MALL_ANALYTICS_PRERENDER],
   });
 }
 
@@ -1184,10 +1195,11 @@ async function main() {
     ...(await fetchStreetHubPaths()),
   ];
   const paths = IS_MALLS_DEPLOY
-    ? ['privacy', ...tradeCenterCatalogPaths()]
+    ? ['privacy', ...MALL_ANALYTICS_PRERENDER, ...tradeCenterCatalogPaths()]
     : IS_OFFICES_DEPLOY
       ? [
           'privacy',
+          ...OFFICE_ANALYTICS_PRERENDER,
           ...STATIC_PATHS.filter(
             (p) =>
               p === 'minsk/bc' ||
@@ -1204,6 +1216,7 @@ async function main() {
           ...(includeBcOnPlatform ? await bcCatalogPaths() : []),
           ...(includeTcOnPlatform ? tradeCenterCatalogPaths() : []),
           ...STATIC_PATHS.filter((p) => {
+            if (MOVED_ANALYTICS_PRERENDER.has(p)) return false;
             if (!includeBcOnPlatform && (p === 'minsk/bc' || p.startsWith('minsk/bc/'))) return false;
             // Гид по Минск Миру уехал на officelist вместе с каталогом БЦ.
             if (!includeBcOnPlatform && (p === 'minsk/minsk-mir' || p.startsWith('minsk/minsk-mir/'))) return false;
@@ -1247,13 +1260,14 @@ async function main() {
   // намеренно не входят — их 150+, единичный сбой не должен ронять весь
   // деплой, но полный список пропущенных путей всё равно печатается ниже.
   const criticalPaths = IS_MALLS_DEPLOY
-    ? new Set(['privacy', 'minsk/tc'])
+    ? new Set(['privacy', 'minsk/tc', ...MALL_ANALYTICS_PRERENDER])
     : IS_OFFICES_DEPLOY
-      ? new Set(['privacy', 'minsk/bc', 'minsk/minsk-mir'])
+      ? new Set(['privacy', 'minsk/bc', 'minsk/minsk-mir', ...OFFICE_ANALYTICS_PRERENDER])
       : new Set([
           '',
           ...landingPaths,
           ...STATIC_PATHS.filter((p) => {
+            if (MOVED_ANALYTICS_PRERENDER.has(p)) return false;
             if (!includeBcOnPlatform && (p === 'minsk/bc' || p.startsWith('minsk/bc/'))) return false;
             if (!includeBcOnPlatform && (p === 'minsk/minsk-mir' || p.startsWith('minsk/minsk-mir/'))) return false;
             return true;
