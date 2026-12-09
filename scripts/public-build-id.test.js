@@ -47,6 +47,20 @@ describe('отпечаток публичного кода', () => {
     }
   });
 
+  it('включает скрипт пререндера и его модули', () => {
+    // Регресс 2026-12-09: PR #903 добавил в scripts/prerender.mjs ожидание среза
+    // «По площади помещения» на /minsk/analytics/ofisy/*, но prerender.mjs не
+    // входил в отпечаток — прод и превью собрались быстрым режимом и
+    // скопировали старый снапшот (13 H2 вместо 18).
+    for (const script of [
+      'scripts/prerender.mjs',
+      'scripts/prerender-snapshot.mjs',
+      'scripts/prerender-public-refresh.mjs',
+    ]) {
+      expect(files).toContain(script);
+    }
+  });
+
   it('стабилен между вызовами и выглядит как короткий hex', () => {
     const { id } = computePublicBuildId();
     expect(id).toMatch(/^[0-9a-f]{32}$/);
