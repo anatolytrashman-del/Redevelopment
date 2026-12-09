@@ -34,10 +34,12 @@ describe('vercel.json: www.officelist.pro, пути, которые на apex о
   const has = (source: string, destination: string) =>
     vercel.redirects.some((r) => hostOf(r) === 'www.officelist.pro' && r.source === source && r.destination === destination);
 
-  it('аналитика уходит на redevelopment.pro, depart/metodika — на главную', () => {
-    expect(has('/minsk/analytics{/}?', 'https://redevelopment.pro/minsk/analytics')).toBe(true);
+  it('офисная аналитика остаётся на officelist, bcminsk/depart — на свою страницу', () => {
+    expect(has('/minsk/analytics{/}?', 'https://officelist.pro/minsk/analytics')).toBe(true);
+    expect(has('/minsk/analytics/ofisy/arenda{/}?', 'https://officelist.pro/minsk/analytics/ofisy/arenda')).toBe(true);
+    expect(has('/minsk/analytics/torgovye/arenda{/}?', 'https://malllist.pro/minsk/analytics/torgovye/arenda')).toBe(true);
     expect(has('/minsk/analytics/:path*', 'https://redevelopment.pro/minsk/analytics/:path*')).toBe(true);
     expect(has('/minsk/bc/(depart|metodika){/}?', 'https://officelist.pro/')).toBe(true);
-    expect(has('/minsk/bcminsk/(depart|metodika){/}?', 'https://officelist.pro/')).toBe(true);
+    expect(has('/minsk/bcminsk/(depart|metodika){/}?', 'https://officelist.pro/minsk/bcminsk/$1')).toBe(true);
   });
 });

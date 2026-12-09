@@ -19,6 +19,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fallbackRows, offlineRows } from './_buildFallback.mjs';
 import { tradeCenterPaths } from './_tcPaths.mjs';
+import { MALL_ANALYTICS_PAGES, OFFICE_ANALYTICS_PAGES } from './analyticsPaths.mjs';
 import {
   CATALOG_DOMAIN_SPLIT_ENABLED,
   DEPLOYED_SITE_MODE,
@@ -310,6 +311,10 @@ function tradeCenterUrls() {
   }).map((path) => absoluteUrlForPath(`/${path}`.replace(/^\/\//, '/')));
 }
 
+function analyticsSitemapEntries(pages, origin, today) {
+  return pages.map((path) => urlEntry(`${origin}${path}`, today, path === '/minsk/analytics' ? '0.8' : '0.7'));
+}
+
 function urlEntry(url, today, priority = '0.6') {
   return `  <url>\n    <loc>${escapeXml(url)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
 }
@@ -363,6 +368,7 @@ async function main() {
     const entries = [
       // /minsk/tc — дубль главной, отдаёт 308 на «/» (SEO-аудит 08.12.2026, P2).
       urlEntry(`${MALLS_ORIGIN}/`, today, '1.0'),
+      ...analyticsSitemapEntries(MALL_ANALYTICS_PAGES, MALLS_ORIGIN, today),
       ...tcUrls.map((u) => urlEntry(u, today, u.includes('/minsk/tc/') && !u.slice(`${MALLS_ORIGIN}/minsk/tc/`.length).includes('/') ? '0.8' : '0.6')),
     ];
     // tcUrls уже включает хаб /minsk/tc — не дублируем
@@ -381,7 +387,7 @@ async function main() {
     // если статика sitemap.xml вдруг не отдалась, rewrite не должен
     // упасть в SPA HTML — GSC «Couldn't fetch».
     writeFileSync(MALLS_SITEMAP_PATH, mallsXml);
-    console.log(`[generate-sitemap] режим malls: sitemap.xml — ${deduped.length} URL каталога ТЦ`);
+    console.log(`[generate-sitemap] режим malls: sitemap.xml — ${deduped.length} URL (каталог ТЦ + аналитика торговых)`);
     return;
   }
 
@@ -433,6 +439,7 @@ async function main() {
     let officesXml = wrapUrlset([
       // Главная каталога БЦ — «/» (SEO-аудит 08.12.2026, P3); /minsk/bc отдаёт 308 на «/».
       urlEntry(`${OFFICES_ORIGIN}/`, today, '1.0'),
+      ...analyticsSitemapEntries(OFFICE_ANALYTICS_PAGES, OFFICES_ORIGIN, today),
       ...staticBcEntries,
       ...bcDynamicUrls.map((url) => urlEntry(url, today)),
     ]);
@@ -523,6 +530,7 @@ async function main() {
         })
         .map((block) => rewriteCatalogOrigins(block).trimEnd());
       let officesXml = wrapUrlset([
+        ...analyticsSitemapEntries(OFFICE_ANALYTICS_PAGES, OFFICES_ORIGIN, today),
         ...staticBcEntries,
         ...bcDynamicUrls.map((url) => urlEntry(url, today)),
       ]);
@@ -554,6 +562,7 @@ async function main() {
         .map((block) => rewriteCatalogOrigins(block).trimEnd());
       // Корень SPA-редиректит на /minsk/tc — в sitemap только каталог, без «/».
       const mallsXml = wrapUrlset([
+        ...analyticsSitemapEntries(MALL_ANALYTICS_PAGES, MALLS_ORIGIN, today),
         ...staticTcEntries,
         ...tcUrls.map((url) => urlEntry(url, today)),
       ]);

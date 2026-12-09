@@ -3,6 +3,7 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { cn } from '../lib/cn';
 import { glassCardClass, glassCardShadow } from '../lib/glass';
 import { catalogSiteUrl } from '../lib/sites';
+import { analyticsCanonicalUrl } from '../lib/analyticsMove';
 import { MINSK_MIR_TOPIC_SLUGS, MINSK_MIR_TOPIC_LABELS, minskMirTopicUrl } from '../data/minskMirTopics';
 import type { MinskMirTopicSlug } from '../data/minskMirTopics';
 
@@ -122,14 +123,14 @@ const LANDINGS: LandingEntry[] = [
     title: 'Аналитика: офисы в БЦ',
     description:
       'Ставки аренды и цены продажи по классам A/B+/B/C и районам, сравнение с «Твоей столицей» и Colliers. /minsk/analytics/ofisy/arenda и /prodazha.',
-    url: 'https://redevelopment.pro/minsk/analytics/ofisy/arenda',
+    url: analyticsCanonicalUrl('/minsk/analytics/ofisy/arenda'),
     status: 'in-progress',
   },
   {
     title: 'Аналитика: торговые помещения',
     description:
       'Ставки аренды и цены продажи по районам и типу здания, city-wide (Kufar + Realt + Domovita + Megapolis + Garantiruem + Pro-N, с дедупликацией). /minsk/analytics/torgovye/arenda и /prodazha.',
-    url: 'https://redevelopment.pro/minsk/analytics/torgovye/arenda',
+    url: analyticsCanonicalUrl('/minsk/analytics/torgovye/arenda'),
     status: 'in-progress',
   },
   {

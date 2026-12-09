@@ -5,6 +5,7 @@ import { cn } from '../lib/cn';
 import { glassCardClass, glassCardShadow } from '../lib/glass';
 import { setGenericPageMeta, setArticleJsonLd, setBreadcrumbJsonLd, setFaqJsonLd } from '../lib/pageMeta';
 import { catalogSiteUrl } from '../lib/sites';
+import { analyticsCanonicalUrl } from '../lib/analyticsMove';
 import { fetchBusinessCenters, snapshotBusinessCenters } from '../lib/businessCentersApi';
 import { CatalogTopNav } from '../components/businessCenters/CatalogTopNav';
 import { fetchExternalMetrics, fetchLatestMarketSnapshots, peekLatestMarketSnapshots } from '../lib/marketSnapshotsApi';
@@ -673,16 +674,16 @@ export function BusinessCentersAnalyticsPage() {
               </Link>
             </li>
             <li>
-              <Link to="/minsk/analytics" className="flex items-center gap-2 text-ink hover:text-primary-hover">
+              <a href={analyticsCanonicalUrl('/minsk/analytics', 'platform')} className="flex items-center gap-2 text-ink hover:text-primary-hover">
                 <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
                 Аналитика рынка офисов, торговых, складов и машиномест Минска
-              </Link>
+              </a>
             </li>
             <li>
-              <Link to="/minsk/analytics/metodika" className="flex items-center gap-2 text-ink hover:text-primary-hover">
+              <a href={analyticsCanonicalUrl('/minsk/analytics/metodika')} className="flex items-center gap-2 text-ink hover:text-primary-hover">
                 <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
                 Методика: как считаются медианы и коридоры
-              </Link>
+              </a>
             </li>
           </ul>
         </div>

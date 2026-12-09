@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import vercelConfig from '../../vercel.json';
 import { catalogPathShouldRedirectHome, RETIRED_TC_STORE_SLUGS, type CatalogSlugs } from './catalogGone';
+import { analyticsRedirectUrl } from './analyticsMove';
 import slugSnapshot from './fixtures/catalog-slugs.snapshot.json';
 
 const SLUGS = slugSnapshot as CatalogSlugs;
@@ -44,6 +45,8 @@ const norm = (p: string) => (p.length > 1 && p.endsWith('/') ? p.slice(0, -1) : 
 function middlewareRedirect(urlStr: string): string | null {
   const u = new URL(urlStr);
   const host = u.host.replace(/^www\./, '');
+  const analytics = analyticsRedirectUrl(u.host, u.pathname);
+  if (analytics) return analytics + u.search;
   const n = norm(u.pathname);
   if (host === 'malllist.pro') {
     if (n === '/minsk' || n === '/minsk/tc') return `https://malllist.pro/${u.search}`;
@@ -52,9 +55,6 @@ function middlewareRedirect(urlStr: string): string | null {
   }
   if (host === 'officelist.pro') {
     if (n === '/minsk' || n === '/minsk/bc') return `https://officelist.pro/${u.search}`;
-    if (n === '/minsk/analytics' || n.startsWith('/minsk/analytics/')) {
-      return `https://redevelopment.pro${n}${u.search}`;
-    }
     if (isOfficesSitePath(u.pathname) && catalogPathShouldRedirectHome(u.pathname, SLUGS)) return `https://officelist.pro/${u.search}`;
     return null;
   }
@@ -140,12 +140,6 @@ describe('цепочки редиректов: www и apex в один шаг', 
     expect(bad, bad.slice(0, 10).join('\n')).toEqual([]);
   });
 
-  // Известное расхождение, не из этой пачки: правило vercel.json №351
-  // (www.officelist.pro/minsk/bcminsk/depart|metodika → главная officelist.pro) добавлено в #900,
-  // а apex officelist.pro отдаёт на /minsk/bcminsk/depart и /metodika 200 (каталог, canonical на «/»).
-  // Оба варианта — один переход или ноль, живая страница. Менять правило без решения владельца не стали.
-  const KNOWN_WWW_APEX_DIFF = new Set(['/minsk/bcminsk/depart', '/minsk/bcminsk/depart/', '/minsk/bcminsk/metodika', '/minsk/bcminsk/metodika/']);
-
   it('www и apex одного домена приходят на один и тот же конечный адрес', () => {
     const bad: string[] = [];
     for (const apex of APEX) {
@@ -153,8 +147,6 @@ describe('цепочки редиректов: www и apex в один шаг', 
         const a = simulate(`https://${apex}${p}`).final;
         const w = simulate(`https://${WWW_OF[apex]}${p}`).final;
         const strip = (x: string) => x.replace(/\/$/, '');
-        // Хвостовой «/» на живой странице не считается другим адресом.
-        if (apex === 'officelist.pro' && KNOWN_WWW_APEX_DIFF.has(p)) continue;
         if (strip(a) !== strip(w)) bad.push(`${p}: apex ${a} / www ${w}`);
       }
     }
@@ -167,6 +159,14 @@ describe('цепочки редиректов: www и apex в один шаг', 
       ['https://www.malllist.pro/minsk', 'https://malllist.pro/'],
       ['https://www.malllist.pro/minsk/tc/store', 'https://malllist.pro/'],
       ['https://www.officelist.pro/minsk/bcminsk/abk-park', 'https://officelist.pro/minsk/bc/abk-park'],
+      ['https://www.redevelopment.pro/minsk/analytics/ofisy/arenda/', 'https://officelist.pro/minsk/analytics/ofisy/arenda'],
+      ['https://redevelopment.pro/minsk/analytics/torgovye/prodazha', 'https://malllist.pro/minsk/analytics/torgovye/prodazha'],
+      ['https://www.officelist.pro/minsk/analytics', 'https://officelist.pro/minsk/analytics'],
+      ['https://malllist.pro/minsk/analytics/torgovye/arenda/', 'https://malllist.pro/minsk/analytics/torgovye/arenda'],
+      ['https://www.officelist.pro/minsk/bcminsk/depart', 'https://officelist.pro/minsk/bcminsk/depart'],
+      ['https://www.officelist.pro/minsk/bcminsk/metodika/', 'https://officelist.pro/minsk/bcminsk/metodika'],
+      ['https://www.officelist.pro/minsk/analytics/sklady/arenda/', 'https://redevelopment.pro/minsk/analytics/sklady/arenda'],
+      ['https://www.malllist.pro/minsk/analytics/ofisy/arenda', 'https://officelist.pro/minsk/analytics/ofisy/arenda'],
       ['https://www.officelist.pro/minsk', 'https://officelist.pro/'],
     ];
     for (const [from, to] of cases) {

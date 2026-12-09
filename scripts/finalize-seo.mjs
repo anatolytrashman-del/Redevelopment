@@ -9,14 +9,11 @@
 //    на него ссылается robots.txt (middleware.ts).
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { DEPLOYED_SITE_MODE, MALLS_ORIGIN, OFFICES_ORIGIN, PLATFORM_ORIGIN } from './domainSplit.mjs';
 import { rewriteBcHubTitle, rewriteCatalogHomeLinks } from './catalogHtmlRewrites.mjs';
 
 const DIST = resolve(process.cwd(), 'dist');
-if (!existsSync(DIST)) {
-  console.warn('[finalize-seo] нет dist/ — пропуск');
-  process.exit(0);
-}
 
 const EMPTY_LD = /[ \t]*<script type="application\/ld\+json"(?: id="[^"]*")?>\s*<\/script>\n?/g;
 const EMPTY_ROOT = /<div id="root">\s*<\/div>/;
@@ -118,12 +115,37 @@ export function rewriteCatalogBreadcrumbs(html) {
   return html;
 }
 
-/** officelist: ссылки на раздел аналитики ведут на redevelopment.pro (там он живёт), а не в 404. */
-export function rewriteAnalyticsLinks(html) {
-  if (DEPLOYED_SITE_MODE !== 'offices') return html;
-  return html
-    .replace(/href="\/minsk\/analytics(\/[^"]*)?"/g, (_m, tail) => `href="${PLATFORM_ORIGIN}/minsk/analytics${tail ?? ''}"`)
-    .replace(/href="https:\/\/officelist\.pro\/minsk\/analytics(\/[^"]*)?"/g, (_m, tail) => `href="${PLATFORM_ORIGIN}/minsk/analytics${tail ?? ''}"`);
+const ANALYTICS_HREF = /href="(?:https?:\/\/[^/"]+)?(\/minsk\/analytics(?:\/[^"#?]*)?)"/g;
+
+function analyticsOwner(path) {
+  if (path === '/minsk/analytics/ofisy' || path.startsWith('/minsk/analytics/ofisy/')) return 'offices';
+  if (path === '/minsk/analytics/torgovye' || path.startsWith('/minsk/analytics/torgovye/')) return 'malls';
+  return 'platform';
+}
+
+function canonicalAnalyticsPath(path) {
+  const bare = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
+  if (bare === '/minsk/analytics/ofisy') return '/minsk/analytics/ofisy/arenda';
+  if (bare === '/minsk/analytics/torgovye') return '/minsk/analytics/torgovye/arenda';
+  if (bare === '/minsk/analytics/sklady') return '/minsk/analytics/sklady/arenda';
+  if (bare === '/minsk/analytics/mashinomesta') return '/minsk/analytics/mashinomesta/arenda';
+  return bare;
+}
+
+/**
+ * На каталоге ссылки аналитики остаются на своём домене, если страница его,
+ * и становятся абсолютными, если живут на другом. Хаб /minsk/analytics на
+ * каталоге — свой вход, его не уводим на redevelopment.pro.
+ */
+export function rewriteAnalyticsLinks(html, siteMode = DEPLOYED_SITE_MODE) {
+  if (siteMode !== 'offices' && siteMode !== 'malls') return html;
+  const origin = { offices: OFFICES_ORIGIN, malls: MALLS_ORIGIN, platform: PLATFORM_ORIGIN };
+  return html.replace(ANALYTICS_HREF, (_full, path) => {
+    const canonical = canonicalAnalyticsPath(path);
+    const owner = canonical === '/minsk/analytics' ? siteMode : analyticsOwner(canonical);
+    if (owner === siteMode) return `href="${canonical}"`;
+    return `href="${origin[owner]}${canonical}"`;
+  });
 }
 
 export function applyCatalogSeoFixes(html, relPath) {
@@ -133,11 +155,16 @@ export function applyCatalogSeoFixes(html, relPath) {
   if (DEPLOYED_SITE_MODE === 'offices') {
     out = rewriteBcCardTitle(out, relPath);
     out = rewriteBcHubTitle(out, relPath);
-    out = rewriteAnalyticsLinks(out);
   }
+  out = rewriteAnalyticsLinks(out);
   return out;
 }
 
+function runFinalizeSeo() {
+  if (!existsSync(DIST)) {
+    console.warn('[finalize-seo] нет dist/ — пропуск');
+    return;
+  }
 let changed = 0;
 let scanned = 0;
 for (const file of htmlFiles(DIST)) {
@@ -164,3 +191,8 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</sitemapindex>\n`,
 );
 console.log(`[finalize-seo] sitemap-index.xml (${DEPLOYED_SITE_MODE}): ${entries.length} карт`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  runFinalizeSeo();
+}

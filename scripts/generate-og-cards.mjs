@@ -62,11 +62,13 @@ const SKIP_FILES = new Set(['index.html', '404.html']);
 // страницы уже однозначно говорит, что это за раздел.
 function sectionKicker(path) {
   if (DEPLOYED_SITE_MODE === 'malls') {
+    if (path.startsWith('minsk/analytics')) return 'Аналитика торговых помещений · MallList';
     if (path.startsWith('minsk/tc')) return 'Каталог торговых центров · MallList';
     if (path === 'privacy') return 'Политика конфиденциальности · MallList';
     return 'MallList · malllist.pro';
   }
   if (DEPLOYED_SITE_MODE === 'offices') {
+    if (path.startsWith('minsk/analytics')) return 'Аналитика рынка офисов · OfficeList';
     if (path.startsWith('minsk/bc')) return 'Каталог бизнес-центров · OfficeList';
     if (path.startsWith('minsk/minsk-mir')) return 'Аналитика по районам · OfficeList';
     if (path === 'privacy') return 'Политика конфиденциальности · OfficeList';
@@ -332,12 +334,13 @@ async function main() {
       const ok =
         path === '' ||
         path === 'privacy' ||
+        path.startsWith('minsk/analytics') ||
         path === 'minsk/tc' ||
         (path.startsWith('minsk/tc/') && !path.startsWith('minsk/tc/store/'));
       if (!ok) continue;
     }
     if (DEPLOYED_SITE_MODE === 'offices') {
-      const ok = path === 'privacy' || path === 'minsk/bc' || path.startsWith('minsk/bc/');
+      const ok = path === 'privacy' || path.startsWith('minsk/analytics') || path === 'minsk/bc' || path.startsWith('minsk/bc/');
       if (!ok) continue;
     }
     pages.push({ file, html, path, title: trimTitle(CARD_TEXT_OVERRIDES[path]?.title ?? title) });
