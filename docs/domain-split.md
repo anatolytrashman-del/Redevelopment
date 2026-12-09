@@ -217,7 +217,8 @@ sitemap `https://officelist.pro/sitemap.xml` user-added, переобход 111 
 | `/minsk/analytics/minsk-mir` | `malllist.pro/minsk/analytics` |
 | `redevelopment.pro/`, `/minsk`, `/minsk/:slug` | `officelist.pro/` |
 | `/privacy`, `/offer`, `/requisites`, `/license/zuev` | тот же путь на `officelist.pro` |
-| `www.officelist.pro/minsk/bcminsk/depart` и `metodika` | `officelist.pro/minsk/bcminsk/…` (живая страница, не главная) |
+| `officelist.pro/minsk/bcminsk/depart` (и `/minsk/bc/depart`, `/bc/depart`) | `officelist.pro/` |
+| `officelist.pro/metodika`, `/minsk/bcminsk/metodika`, `/minsk/bc/metodika`, `/bc/metodika` | `officelist.pro/minsk/analytics/metodika` |
 | чужой path на каталожном домене (не статика) | `redevelopment.pro` + тот же path |
 
 Внутрикаталожные legacy-редиректы (`/minsk/bcminsk/…` → `/minsk/bc/…` в

@@ -30,6 +30,21 @@ describe('вывод redevelopment.pro из поиска', () => {
     expect(platformSunsetRedirect('redevelopment.pro', '/minsk/tc/dana-mall')).toBeNull();
   });
 
+  it('шесть страниц аналитики не ссылаются на redevelopment.pro', () => {
+    const files = [
+      '../pages/OfficeAnalyticsPage.tsx',
+      '../pages/RetailAnalyticsPage.tsx',
+      '../pages/SegmentAnalyticsIndex.tsx',
+    ];
+    for (const file of files) {
+      const src = readFileSync(new URL(file, import.meta.url), 'utf8');
+      expect(src, file).not.toContain('redevelopment.pro');
+    }
+    const meta = readFileSync(new URL('./pageMeta.ts', import.meta.url), 'utf8');
+    expect(meta).toContain("license: 'https://officelist.pro/minsk/analytics/metodika'");
+    expect(meta).not.toContain('redevelopment.pro/minsk/analytics');
+  });
+
   it('sitemap платформы без публичных URL, robots их не закрывает', () => {
     expect(SITEMAP).not.toContain('redevelopment.pro');
     expect(ROBOTS).not.toMatch(/Disallow:\s*\/minsk/);

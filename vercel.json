@@ -1136,7 +1136,7 @@
           "value": "redevelopment.pro"
         }
       ],
-      "destination": "https://officelist.pro/",
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
       "permanent": true
     },
     {
@@ -1147,7 +1147,7 @@
           "value": "www.redevelopment.pro"
         }
       ],
-      "destination": "https://officelist.pro/",
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
       "permanent": true
     },
     {
@@ -3786,7 +3786,95 @@
       "permanent": true
     },
     {
-      "source": "/minsk/bc/(depart|metodika){/}?",
+      "source": "/minsk/bcminsk/depart{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bc/depart{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/",
+      "permanent": true
+    },
+    {
+      "source": "/bc/depart{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bcminsk/metodika{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bc/metodika{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
+      "permanent": true
+    },
+    {
+      "source": "/bc/metodika{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
+      "permanent": true
+    },
+    {
+      "source": "/metodika{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
+      "permanent": true
+    },
+    {
+      "source": "/metodika{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bc/depart{/}?",
       "has": [
         {
           "type": "host",
@@ -3797,14 +3885,36 @@
       "permanent": true
     },
     {
-      "source": "/minsk/bcminsk/(depart|metodika){/}?",
+      "source": "/minsk/bc/metodika{/}?",
       "has": [
         {
           "type": "host",
           "value": "www.officelist.pro"
         }
       ],
-      "destination": "https://officelist.pro/minsk/bcminsk/$1",
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bcminsk/depart{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/",
+      "permanent": true
+    },
+    {
+      "source": "/minsk/bcminsk/metodika{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.officelist.pro"
+        }
+      ],
+      "destination": "https://officelist.pro/minsk/analytics/metodika",
       "permanent": true
     },
     {

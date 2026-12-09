@@ -1284,7 +1284,7 @@ export function OfficeAnalyticsPage({ deal }: OfficeAnalyticsPageProps) {
               className={cn('flex items-center justify-between gap-2 p-4 transition-colors hover:border-primary/40', glassCardClass)}
               style={glassCardShadow}
             >
-              <span className="font-medium text-ink">Где дороже и дешевле — сравнение районов по всем сегментам</span>
+              <span className="font-medium text-ink">Аренда офисов по районам</span>
               <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
             </a>
           </div>

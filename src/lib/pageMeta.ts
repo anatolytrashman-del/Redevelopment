@@ -390,7 +390,7 @@ export function setDatasetJsonLd(dataset: {
     name: dataset.name,
     description: dataset.description,
     url: dataset.url,
-    license: 'https://redevelopment.pro/minsk/analytics/metodika',
+    license: 'https://officelist.pro/minsk/analytics/metodika',
     creator: { '@type': 'Organization', name: 'Redevelopment', url: 'https://redevelopment.pro' },
     datePublished: dataset.datePublished,
     dateModified: dataset.dateModified,

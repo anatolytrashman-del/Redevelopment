@@ -260,6 +260,23 @@ function isMallsSitePath(pathname: string): boolean {
   return hasKnownStaticExtension(normalized);
 }
 
+/**
+ * Старые адреса, которые на officelist отдавали 200 с HTML главной.
+ * depart → каталог «/». Методика → своя страница, не копия главной.
+ */
+function officesRetiredPath(path: string): string | null {
+  if (path === '/minsk/bcminsk/depart' || path === '/minsk/bc/depart' || path === '/bc/depart') return '/';
+  if (
+    path === '/metodika' ||
+    path === '/minsk/bcminsk/metodika' ||
+    path === '/minsk/bc/metodika' ||
+    path === '/bc/metodika'
+  ) {
+    return '/minsk/analytics/metodika';
+  }
+  return null;
+}
+
 /** Пути отдельного проекта officelist (каталог БЦ + гид по районам). */
 function isOfficesSitePath(pathname: string): boolean {
   const normalized = normalizePathname(pathname);
@@ -379,8 +396,11 @@ function platformOldCatalogRedirect(url: URL): Response | null {
     }
     return Response.redirect(new URL(path + url.search, 'https://malllist.pro'), 308);
   }
-  if (/^\/minsk\/(?:bc|bcminsk)\/(?:depart|metodika)$/.test(path)) {
+  if (/^\/minsk\/(?:bc|bcminsk)\/depart$/.test(path)) {
     return Response.redirect(new URL('/' + url.search, 'https://officelist.pro'), 308);
+  }
+  if (/^\/minsk\/(?:bc|bcminsk)\/metodika$/.test(path)) {
+    return Response.redirect(new URL('/minsk/analytics/metodika' + url.search, 'https://officelist.pro'), 308);
   }
   return null;
 }
@@ -476,6 +496,12 @@ export default async function middleware(request: Request) {
     // промежуточный /minsk (был 307) уводим постоянным 308 на корень.
     if (normalized === '/minsk' || normalized === '/minsk/bc') {
       return Response.redirect(withSearch('/', url), 308);
+    }
+    // /minsk/bcminsk/depart и /metodika не должны отдавать 200 с HTML главной.
+    // depart — 308 на каталог, методика — на свою страницу.
+    const retired = officesRetiredPath(normalized);
+    if (retired && host.replace(/^www\./, '').toLowerCase() === 'officelist.pro') {
+      return Response.redirect('https://officelist.pro' + retired + url.search, 308);
     }
     // Офисная аналитика и методика живут здесь. Торговые и аналитика Минск Мира
     // уходят на malllist, склады и районы — на ближайшую страницу офисов.

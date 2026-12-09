@@ -57,6 +57,12 @@ function middlewareRedirect(urlStr: string): string | null {
     return null;
   }
   if (host === 'officelist.pro') {
+    if (n === '/minsk/bcminsk/depart' || n === '/minsk/bc/depart' || n === '/bc/depart') {
+      return `https://officelist.pro/${u.search}`;
+    }
+    if (n === '/metodika' || n === '/minsk/bcminsk/metodika' || n === '/minsk/bc/metodika' || n === '/bc/metodika') {
+      return `https://officelist.pro/minsk/analytics/metodika${u.search}`;
+    }
     if (n === '/minsk' || n === '/minsk/bc') return `https://officelist.pro/${u.search}`;
     if (isOfficesSitePath(u.pathname) && catalogPathShouldRedirectHome(u.pathname, SLUGS)) return `https://officelist.pro/${u.search}`;
     return null;
@@ -69,7 +75,10 @@ function middlewareRedirect(urlStr: string): string | null {
       if (!store[1] || RETIRED_TC_STORE_SLUGS.has(store[1])) return `https://malllist.pro/${u.search}`;
       return `https://malllist.pro${n}${u.search}`;
     }
-    if (/^\/minsk\/(?:bc|bcminsk)\/(?:depart|metodika)$/.test(n)) return `https://officelist.pro/${u.search}`;
+    if (/^\/minsk\/(?:bc|bcminsk)\/depart$/.test(n)) return `https://officelist.pro/${u.search}`;
+    if (/^\/minsk\/(?:bc|bcminsk)\/metodika$/.test(n)) {
+      return `https://officelist.pro/minsk/analytics/metodika${u.search}`;
+    }
   }
   return null;
 }
@@ -166,8 +175,10 @@ describe('цепочки редиректов: www и apex в один шаг', 
       ['https://redevelopment.pro/minsk/analytics/torgovye/prodazha', 'https://malllist.pro/minsk/analytics/torgovye/prodazha'],
       ['https://www.officelist.pro/minsk/analytics', 'https://officelist.pro/minsk/analytics'],
       ['https://malllist.pro/minsk/analytics/torgovye/arenda/', 'https://malllist.pro/minsk/analytics/torgovye/arenda'],
-      ['https://www.officelist.pro/minsk/bcminsk/depart', 'https://officelist.pro/minsk/bcminsk/depart'],
-      ['https://www.officelist.pro/minsk/bcminsk/metodika/', 'https://officelist.pro/minsk/bcminsk/metodika'],
+      ['https://www.officelist.pro/minsk/bcminsk/depart', 'https://officelist.pro/'],
+      ['https://officelist.pro/minsk/bcminsk/depart/', 'https://officelist.pro/'],
+      ['https://www.officelist.pro/minsk/bcminsk/metodika/', 'https://officelist.pro/minsk/analytics/metodika'],
+      ['https://officelist.pro/metodika', 'https://officelist.pro/minsk/analytics/metodika'],
       ['https://www.officelist.pro/minsk/analytics/sklady/arenda/', 'https://officelist.pro/minsk/analytics/ofisy/arenda'],
       ['https://redevelopment.pro/', 'https://officelist.pro/'],
       ['https://www.redevelopment.pro/', 'https://officelist.pro/'],

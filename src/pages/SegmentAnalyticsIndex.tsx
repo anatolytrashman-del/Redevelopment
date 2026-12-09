@@ -8,7 +8,6 @@ import { setBreadcrumbJsonLd, setFaqJsonLd, setGenericPageMeta, setOrganizationJ
 
 const OFFICE_INDEX = analyticsCanonicalUrl('/minsk/analytics', 'offices');
 const MALL_INDEX = analyticsCanonicalUrl('/minsk/analytics', 'malls');
-const PLATFORM_INDEX = analyticsCanonicalUrl('/minsk/analytics', 'platform');
 const METODIKA = analyticsCanonicalUrl('/minsk/analytics/metodika');
 
 const OFFICE_FAQ = [
@@ -25,7 +24,7 @@ const OFFICE_FAQ = [
   {
     question: 'Куда переехали склады, машиноместа и сравнение районов?',
     answer:
-      'Они не относятся только к офисам и остаются на redevelopment.pro: склады, машиноместа, методика расчёта, сравнение районов и сводка по всем сегментам сразу.',
+      'Отдельных страниц складов и машиномест нет: ближайший срез по сделке — аренда и продажа офисов на OfficeList. Методика расчёта — на этой же площадке.',
   },
   {
     question: 'Откуда берутся цифры?',
@@ -48,7 +47,7 @@ const MALL_FAQ = [
   {
     question: 'Куда переехали офисы, склады и машиноместа?',
     answer:
-      'Офисы — на OfficeList. Склады, машиноместа, методика и сводка по всем сегментам остаются на redevelopment.pro: это не аналитика торговых помещений.',
+      'Офисы и методика расчёта — на OfficeList. Отдельных страниц складов и машиномест нет: ближайший срез — та же сделка по офисам.',
   },
   {
     question: 'Откуда берутся цифры?',
@@ -68,7 +67,7 @@ function BrandLink({ brand, home }: { brand: 'Office' | 'Mall'; home: string }) 
 
 /**
  * Вход в аналитику одного сегмента на профильном домене.
- * Сводка всех сегментов (склады, машиноместа, районы) остаётся на redevelopment.pro.
+ * Склады и машиноместа отдельной страницы не имеют: ближайший срез — офисы.
  */
 export function SegmentAnalyticsIndex({ segment }: { segment: 'offices' | 'malls' }) {
   const offices = segment === 'offices';
@@ -126,13 +125,13 @@ export function SegmentAnalyticsIndex({ segment }: { segment: 'offices' | 'malls
             </>
           )}
           <a
-            href={PLATFORM_INDEX}
+            href={METODIKA}
             className={cn('flex items-center justify-between gap-2 p-4 transition-colors hover:border-primary/40', glassCardClass)}
             style={glassCardShadow}
           >
             <span className="flex flex-col gap-0.5">
-              <span className="font-medium text-ink">Все сегменты рынка</span>
-              <span className="text-xs text-ink-muted">Склады, машиноместа и сводка на redevelopment.pro</span>
+              <span className="font-medium text-ink">Как считаются цифры</span>
+              <span className="text-xs text-ink-muted">Методика: выборка, дубли, порог достаточности</span>
             </span>
             <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
           </a>

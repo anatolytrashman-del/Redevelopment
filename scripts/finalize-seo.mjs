@@ -153,13 +153,24 @@ function livingAnalytics(path, siteMode) {
  * и становятся абсолютными, если живут на другом. Хаб /minsk/analytics на
  * каталоге — свой вход, его не уводим на redevelopment.pro.
  */
+function isCanonicalHref(html, offset) {
+  const tagStart = html.lastIndexOf('<', offset);
+  if (tagStart < 0) return false;
+  const tag = html.slice(tagStart, offset + 80);
+  return /^<link\b/i.test(tag) && /\brel="canonical"/i.test(tag);
+}
+
 export function rewriteAnalyticsLinks(html, siteMode = DEPLOYED_SITE_MODE) {
   if (siteMode !== 'offices' && siteMode !== 'malls') return html;
   const origin = { offices: OFFICES_ORIGIN, malls: MALLS_ORIGIN, platform: PLATFORM_ORIGIN };
-  return html.replace(ANALYTICS_HREF, (_full, path) => {
+  return html.replace(ANALYTICS_HREF, (_full, path, offset) => {
     const living = livingAnalytics(path, siteMode);
+    const absolute = `${origin[living.owner]}${living.path}`;
+    // canonical и og-ссылка страницы остаются абсолютными на своём домене.
+    // Относительный canonical поисковик склеивает не всегда так, как абсолютный.
+    if (isCanonicalHref(html, offset)) return `href="${absolute}"`;
     if (living.owner === siteMode) return `href="${living.path}"`;
-    return `href="${origin[living.owner]}${living.path}"`;
+    return `href="${absolute}"`;
   });
 }
 
