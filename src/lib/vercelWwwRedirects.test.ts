@@ -38,8 +38,9 @@ describe('vercel.json: www.officelist.pro, пути, которые на apex о
     expect(has('/minsk/analytics{/}?', 'https://officelist.pro/minsk/analytics')).toBe(true);
     expect(has('/minsk/analytics/ofisy/arenda{/}?', 'https://officelist.pro/minsk/analytics/ofisy/arenda')).toBe(true);
     expect(has('/minsk/analytics/torgovye/arenda{/}?', 'https://malllist.pro/minsk/analytics/torgovye/arenda')).toBe(true);
-    expect(has('/minsk/analytics/:path*', 'https://redevelopment.pro/minsk/analytics/:path*')).toBe(true);
-    expect(has('/minsk/bc/(depart|metodika){/}?', 'https://officelist.pro/')).toBe(true);
-    expect(has('/minsk/bcminsk/(depart|metodika){/}?', 'https://officelist.pro/minsk/bcminsk/$1')).toBe(true);
+    expect(has('/minsk/analytics/:path*', 'https://officelist.pro/minsk/analytics')).toBe(true);
+    expect(has('/minsk/bc/depart{/}?', 'https://officelist.pro/')).toBe(true);
+    expect(has('/minsk/bcminsk/depart{/}?', 'https://officelist.pro/')).toBe(true);
+    expect(has('/minsk/bcminsk/metodika{/}?', 'https://officelist.pro/minsk/analytics/metodika')).toBe(true);
   });
 });

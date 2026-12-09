@@ -311,6 +311,8 @@ function tradeCenterUrls() {
   }).map((path) => absoluteUrlForPath(`/${path}`.replace(/^\/\//, '/')));
 }
 
+const OFFICE_LEGAL_PAGES = ['/privacy', '/offer', '/requisites', '/license/zuev'];
+
 function analyticsSitemapEntries(pages, origin, today) {
   return pages.map((path) => urlEntry(`${origin}${path}`, today, path === '/minsk/analytics' ? '0.8' : '0.7'));
 }
@@ -440,6 +442,7 @@ async function main() {
       // Главная каталога БЦ — «/» (SEO-аудит 08.12.2026, P3); /minsk/bc отдаёт 308 на «/».
       urlEntry(`${OFFICES_ORIGIN}/`, today, '1.0'),
       ...analyticsSitemapEntries(OFFICE_ANALYTICS_PAGES, OFFICES_ORIGIN, today),
+      ...analyticsSitemapEntries(OFFICE_LEGAL_PAGES, OFFICES_ORIGIN, today),
       ...staticBcEntries,
       ...bcDynamicUrls.map((url) => urlEntry(url, today)),
     ]);
@@ -531,6 +534,7 @@ async function main() {
         .map((block) => rewriteCatalogOrigins(block).trimEnd());
       let officesXml = wrapUrlset([
         ...analyticsSitemapEntries(OFFICE_ANALYTICS_PAGES, OFFICES_ORIGIN, today),
+      ...analyticsSitemapEntries(OFFICE_LEGAL_PAGES, OFFICES_ORIGIN, today),
         ...staticBcEntries,
         ...bcDynamicUrls.map((url) => urlEntry(url, today)),
       ]);

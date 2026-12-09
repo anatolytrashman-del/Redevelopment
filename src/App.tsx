@@ -379,6 +379,7 @@ function OfficelistRoutes() {
       <Route path="/minsk/minsk-mir/:topic" element={<MinskMirTopicPage />} />
       <Route path="/rayon-minsk-mir" element={<Navigate to="/minsk/minsk-mir" replace />} />
       <Route path="/minsk/analytics" element={<SegmentAnalyticsIndex segment="offices" />} />
+      <Route path="/minsk/analytics/metodika" element={<AnalyticsMethodologyPage />} />
       <Route path="/minsk/analytics/ofisy/arenda" element={<OfficeAnalyticsPage deal="rent" />} />
       <Route path="/minsk/analytics/ofisy/prodazha" element={<OfficeAnalyticsPage deal="sale" />} />
       <Route path="/favorites/:id" element={<FavoritesPage />} />

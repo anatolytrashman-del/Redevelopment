@@ -117,19 +117,35 @@ export function rewriteCatalogBreadcrumbs(html) {
 
 const ANALYTICS_HREF = /href="(?:https?:\/\/[^/"]+)?(\/minsk\/analytics(?:\/[^"#?]*)?)"/g;
 
-function analyticsOwner(path) {
-  if (path === '/minsk/analytics/ofisy' || path.startsWith('/minsk/analytics/ofisy/')) return 'offices';
-  if (path === '/minsk/analytics/torgovye' || path.startsWith('/minsk/analytics/torgovye/')) return 'malls';
-  return 'platform';
+function dealOf(path) {
+  return path.includes('prodazha') ? 'prodazha' : 'arenda';
 }
 
-function canonicalAnalyticsPath(path) {
+/** Живой адрес аналитики после вывода redevelopment.pro из поиска. */
+function livingAnalytics(path, siteMode) {
   const bare = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
-  if (bare === '/minsk/analytics/ofisy') return '/minsk/analytics/ofisy/arenda';
-  if (bare === '/minsk/analytics/torgovye') return '/minsk/analytics/torgovye/arenda';
-  if (bare === '/minsk/analytics/sklady') return '/minsk/analytics/sklady/arenda';
-  if (bare === '/minsk/analytics/mashinomesta') return '/minsk/analytics/mashinomesta/arenda';
-  return bare;
+  if (bare === '/minsk/analytics') {
+    return { owner: siteMode === 'malls' ? 'malls' : 'offices', path: '/minsk/analytics' };
+  }
+  if (bare === '/minsk/analytics/metodika' || bare.startsWith('/minsk/analytics/metodika/')) {
+    return { owner: 'offices', path: '/minsk/analytics/metodika' };
+  }
+  if (bare === '/minsk/analytics/ofisy' || bare.startsWith('/minsk/analytics/ofisy/')) {
+    return { owner: 'offices', path: `/minsk/analytics/ofisy/${dealOf(bare)}` };
+  }
+  if (bare === '/minsk/analytics/torgovye' || bare.startsWith('/minsk/analytics/torgovye/')) {
+    return { owner: 'malls', path: `/minsk/analytics/torgovye/${dealOf(bare)}` };
+  }
+  if (bare.startsWith('/minsk/analytics/sklady') || bare.startsWith('/minsk/analytics/mashinomesta')) {
+    return { owner: 'offices', path: `/minsk/analytics/ofisy/${dealOf(bare)}` };
+  }
+  if (bare === '/minsk/analytics/minsk-mir' || bare.startsWith('/minsk/analytics/minsk-mir/')) {
+    return { owner: 'malls', path: '/minsk/analytics' };
+  }
+  if (bare === '/minsk/analytics/rajony' || bare.startsWith('/minsk/analytics/rajony/')) {
+    return { owner: 'offices', path: '/minsk/analytics/ofisy/arenda' };
+  }
+  return { owner: 'offices', path: '/minsk/analytics' };
 }
 
 /**
@@ -137,14 +153,24 @@ function canonicalAnalyticsPath(path) {
  * и становятся абсолютными, если живут на другом. Хаб /minsk/analytics на
  * каталоге — свой вход, его не уводим на redevelopment.pro.
  */
+function isCanonicalHref(html, offset) {
+  const tagStart = html.lastIndexOf('<', offset);
+  if (tagStart < 0) return false;
+  const tag = html.slice(tagStart, offset + 80);
+  return /^<link\b/i.test(tag) && /\brel="canonical"/i.test(tag);
+}
+
 export function rewriteAnalyticsLinks(html, siteMode = DEPLOYED_SITE_MODE) {
   if (siteMode !== 'offices' && siteMode !== 'malls') return html;
   const origin = { offices: OFFICES_ORIGIN, malls: MALLS_ORIGIN, platform: PLATFORM_ORIGIN };
-  return html.replace(ANALYTICS_HREF, (_full, path) => {
-    const canonical = canonicalAnalyticsPath(path);
-    const owner = canonical === '/minsk/analytics' ? siteMode : analyticsOwner(canonical);
-    if (owner === siteMode) return `href="${canonical}"`;
-    return `href="${origin[owner]}${canonical}"`;
+  return html.replace(ANALYTICS_HREF, (_full, path, offset) => {
+    const living = livingAnalytics(path, siteMode);
+    const absolute = `${origin[living.owner]}${living.path}`;
+    // canonical и og-ссылка страницы остаются абсолютными на своём домене.
+    // Относительный canonical поисковик склеивает не всегда так, как абсолютный.
+    if (isCanonicalHref(html, offset)) return `href="${absolute}"`;
+    if (living.owner === siteMode) return `href="${living.path}"`;
+    return `href="${absolute}"`;
   });
 }
 

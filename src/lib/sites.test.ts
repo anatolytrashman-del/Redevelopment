@@ -88,7 +88,9 @@ describe('sites / domain split', () => {
       'https://officelist.pro/minsk/minsk-mir',
     );
     expect(crossDomainRedirect('officelist.pro', '/minsk/minsk-mir')).toBeNull();
-    expect(crossDomainRedirect('redevelopment.pro', '/minsk/analytics/minsk-mir')).toBeNull();
+    expect(crossDomainRedirect('redevelopment.pro', '/minsk/analytics/minsk-mir')).toBe(
+      'https://malllist.pro/minsk/analytics',
+    );
     expect(crossDomainRedirect('redevelopment.pro', '/minsk/analytics/ofisy/arenda')).toBe(
       'https://officelist.pro/minsk/analytics/ofisy/arenda',
     );
@@ -105,12 +107,10 @@ describe('sites / domain split', () => {
     expect(crossDomainRedirect('localhost', '/minsk/tc')).toBeNull();
   });
 
-  it('absolutePublicUrl: гид Минск Мир → officelist, аналитика цен → платформа', () => {
+  it('absolutePublicUrl: гид Минск Мир → officelist, аналитика цен → живая страница', () => {
     expect(absolutePublicUrl('/minsk/minsk-mir')).toBe('https://officelist.pro/minsk/minsk-mir');
-    expect(absolutePublicUrl('/minsk/analytics/minsk-mir')).toBe(
-      'https://redevelopment.pro/minsk/analytics/minsk-mir',
-    );
-    expect(absolutePublicUrl('/minsk/analytics')).toBe('https://redevelopment.pro/minsk/analytics');
+    expect(absolutePublicUrl('/minsk/analytics/minsk-mir')).toBe('https://malllist.pro/minsk/analytics');
+    expect(absolutePublicUrl('/minsk/analytics')).toBe('https://officelist.pro/minsk/analytics');
     expect(absolutePublicUrl('/minsk/analytics/ofisy/arenda')).toBe(
       'https://officelist.pro/minsk/analytics/ofisy/arenda',
     );

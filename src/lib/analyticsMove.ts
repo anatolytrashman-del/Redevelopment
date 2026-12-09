@@ -1,11 +1,10 @@
-// Куда переехала публичная аналитика (решение владельца, 2026-12-09).
-// Офисы — officelist.pro, торговые помещения — malllist.pro.
-// Склады, машиноместа, методика, районы и Минск Мир остаются на redevelopment.pro:
-// это не офисы и не ТЦ/ритейл (Минск Мир и районы смешивают сегменты, в Минск Мире ещё апартаменты).
-//
-// Хаб /minsk/analytics — три разные страницы: сводка всех сегментов на платформе,
-// вход в офисную аналитику на officelist, вход в торговую на malllist.
-// Голого /minsk/analytics/ofisy и /torgovye нет — 308 на страницу аренды.
+// Куда ведёт публичная аналитика (владелец, 09.12.2026).
+// Офисы и методика — officelist.pro. Торговля и аналитика Минск Мира — malllist.pro.
+// Складов и машиномест на новых доменах нет: ближайшая живая страница — та же
+// сделка по офисам. Сводка районов — на аренду офисов. Хаб redevelopment.pro
+// /minsk/analytics больше не публикуется: 308 на вход офисной аналитики.
+// На officelist и malllist тот же путь — свой вход, его не уводим.
+// Голого /ofisy и /torgovye нет — 308 на страницу аренды.
 import domainSplit from '../data/domain-split.json';
 
 export type AnalyticsOwner = 'offices' | 'malls' | 'platform';
@@ -47,22 +46,39 @@ function hostOwner(bareHost: string): AnalyticsOwner | null {
   return null;
 }
 
+function dealPage(path: string): 'arenda' | 'prodazha' {
+  return path.includes('prodazha') ? 'prodazha' : 'arenda';
+}
+
 /**
- * Канонический URL страницы.
- * Для хаба /minsk/analytics нужен servedOn: на каталоге это вход в свой сегмент,
- * на платформе — сводка всех сегментов. По умолчанию — платформенный хаб.
+ * Живой URL аналитики. servedOn нужен только хабу /minsk/analytics:
+ * на malllist это вход в торговлю, иначе — вход в офисы
+ * (бывшая сводка всех сегментов на redevelopment туда же).
  */
 export function analyticsCanonicalUrl(pathname: string, servedOn: AnalyticsOwner = 'platform'): string {
   const path = normalizePublicPath(pathname);
-  if (path === '/minsk/analytics/ofisy') return `${ORIGIN.offices}/minsk/analytics/ofisy/arenda`;
-  if (path === '/minsk/analytics/torgovye') return `${ORIGIN.malls}/minsk/analytics/torgovye/arenda`;
-  if (path === '/minsk/analytics/sklady') return `${ORIGIN.platform}/minsk/analytics/sklady/arenda`;
-  if (path === '/minsk/analytics/mashinomesta') return `${ORIGIN.platform}/minsk/analytics/mashinomesta/arenda`;
-  const moved = movedAnalyticsOwner(path);
-  if (moved) return `${ORIGIN[moved]}${path}`;
-  if (path === '/minsk/analytics' && (servedOn === 'offices' || servedOn === 'malls')) {
-    return `${ORIGIN[servedOn]}${path}`;
+  if (path === '/minsk/analytics') {
+    return servedOn === 'malls' ? `${ORIGIN.malls}/minsk/analytics` : `${ORIGIN.offices}/minsk/analytics`;
   }
+  if (path === '/minsk/analytics/metodika' || path.startsWith('/minsk/analytics/metodika/')) {
+    return `${ORIGIN.offices}/minsk/analytics/metodika`;
+  }
+  if (path === '/minsk/analytics/ofisy' || path.startsWith('/minsk/analytics/ofisy/')) {
+    return `${ORIGIN.offices}/minsk/analytics/ofisy/${dealPage(path)}`;
+  }
+  if (path === '/minsk/analytics/torgovye' || path.startsWith('/minsk/analytics/torgovye/')) {
+    return `${ORIGIN.malls}/minsk/analytics/torgovye/${dealPage(path)}`;
+  }
+  if (path.startsWith('/minsk/analytics/sklady') || path.startsWith('/minsk/analytics/mashinomesta')) {
+    return `${ORIGIN.offices}/minsk/analytics/ofisy/${dealPage(path)}`;
+  }
+  if (path === '/minsk/analytics/minsk-mir' || path.startsWith('/minsk/analytics/minsk-mir/')) {
+    return `${ORIGIN.malls}/minsk/analytics`;
+  }
+  if (path === '/minsk/analytics/rajony' || path.startsWith('/minsk/analytics/rajony/')) {
+    return `${ORIGIN.offices}/minsk/analytics/ofisy/arenda`;
+  }
+  if (path.startsWith('/minsk/analytics/')) return `${ORIGIN.offices}/minsk/analytics`;
   return `${ORIGIN.platform}${path}`;
 }
 
@@ -79,17 +95,8 @@ export function analyticsRedirectUrl(host: string, pathname: string): string | n
   const path = normalizePublicPath(pathname);
   const isWww = host.toLowerCase().startsWith('www.');
   const hadSlash = pathname.length > 1 && pathname.endsWith('/');
-  const moved = movedAnalyticsOwner(path);
-
-  let target: string;
-  if (moved || path === '/minsk/analytics/sklady' || path === '/minsk/analytics/mashinomesta') {
-    target = analyticsCanonicalUrl(path);
-  } else if (path === '/minsk/analytics') {
-    target = `${ORIGIN[owner]}${path}`;
-  } else {
-    target = `${ORIGIN.platform}${path}`;
-  }
-
+  const hubOn: AnalyticsOwner = owner === 'malls' ? 'malls' : 'offices';
+  const target = analyticsCanonicalUrl(path, path === '/minsk/analytics' ? hubOn : 'platform');
   if (!isWww && !hadSlash && target === `${ORIGIN[owner]}${path}`) return null;
   return target;
 }
