@@ -60,7 +60,7 @@ function withOffers(offers) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  process.env.PROXYAPI_KEY = 'sk-test';
+  process.env.ANTHROPIC_API_KEY = 'sk-test';
 });
 
 describe('routeInvoice', () => {

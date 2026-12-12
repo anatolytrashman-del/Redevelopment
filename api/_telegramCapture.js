@@ -27,7 +27,7 @@
 
 import { timingSafeEqual } from 'node:crypto';
 import { uploadAttachment } from './_attachments.js';
-import { proxyApiKeyProblem } from './_proxyapi.js';
+import { anthropicApiKey, anthropicKeyProblem, anthropicMessagesUrl } from './_llm.js';
 import { parseModelJson } from './_invoiceRecognition.js';
 
 const TELEGRAM_API = 'https://api.telegram.org';
@@ -233,7 +233,7 @@ export async function classifyCapture({ text, fileNames, sourceName, messageDate
   const clean = String(text ?? '').trim().slice(0, TEXT_LIMIT);
   if (!clean && fileNames.length === 0) return null;
 
-  const keyProblem = proxyApiKeyProblem();
+  const keyProblem = anthropicKeyProblem();
   if (keyProblem) {
     console.error('[telegram-capture] разбор пропущен:', keyProblem);
     return null;
@@ -248,10 +248,10 @@ export async function classifyCapture({ text, fileNames, sourceName, messageDate
   ].filter(Boolean);
 
   try {
-    const resp = await fetch('https://api.proxyapi.ru/anthropic/v1/messages', {
+    const resp = await fetch(anthropicMessagesUrl(), {
       method: 'POST',
       headers: {
-        'x-api-key': process.env.PROXYAPI_KEY,
+        'x-api-key': anthropicApiKey(),
         'anthropic-version': '2023-06-01',
         'Content-Type': 'application/json',
       },

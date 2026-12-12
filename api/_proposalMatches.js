@@ -21,7 +21,7 @@
 // коллекции, «тёмно-серый вместо серого»), Haiku тут ошибается чаще; при
 // неизвестном id модели у шлюза — откат на Haiku, чтобы кнопка не умирала.
 
-import { proxyApiKeyProblem } from './_proxyapi.js';
+import { anthropicApiKey, anthropicKeyProblem, anthropicMessagesUrl } from './_llm.js';
 
 const MODEL = 'claude-sonnet-5';
 const FALLBACK_MODEL = 'claude-haiku-4-5-20251001';
@@ -59,10 +59,10 @@ function clean(s, max = 300) {
 // формально это успех. Проверено на живом счёте 2026-09-16: с отключённым
 // размышлением та же задача укладывается в ~1300 токенов вывода.
 async function askModel(model, userText) {
-  return fetch('https://api.proxyapi.ru/anthropic/v1/messages', {
+  return fetch(anthropicMessagesUrl(), {
     method: 'POST',
     headers: {
-      'x-api-key': process.env.PROXYAPI_KEY,
+      'x-api-key': anthropicApiKey(),
       'anthropic-version': '2023-06-01',
       'Content-Type': 'application/json',
     },
@@ -82,7 +82,7 @@ async function askModel(model, userText) {
 // не разъехались в правилах. Бросает Error с понятным текстом — вызывающий
 // решает, показать его человеку или проглотить.
 export async function suggestMatches({ positions: rawPositions, lines: rawLines }) {
-  const keyProblem = proxyApiKeyProblem();
+  const keyProblem = anthropicKeyProblem();
   if (keyProblem) throw new Error(keyProblem);
 
   const positions = Array.isArray(rawPositions) ? rawPositions.slice(0, 100) : [];

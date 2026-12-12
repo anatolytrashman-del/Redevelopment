@@ -27,7 +27,7 @@
 // снимку extraction.applied, письмо №1804 помечено 'dismissed'.
 //
 // Запуск:
-//   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... PROXYAPI_KEY=... \
+//   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... ANTHROPIC_API_KEY=... \
 //     node scripts/backfill-invoice-recognition.mjs [--dry-run] [--limit=N]
 //
 // Отдельный режим --match (шаг 5 плана закупок): НИЧЕГО не распознаёт, а

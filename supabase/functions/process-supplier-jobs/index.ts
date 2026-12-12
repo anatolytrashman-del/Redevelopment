@@ -23,7 +23,12 @@
 // вызов доищет остальных, исключив уже добавленных.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const PROXYAPI_KEY = Deno.env.get('PROXYAPI_KEY') ?? '';
+// Прямой Anthropic API; PROXYAPI_KEY — переходный запасной вариант (12.12.2026).
+const DIRECT_ANTHROPIC_KEY = Deno.env.get('ANTHROPIC_API_KEY') ?? '';
+const PROXYAPI_KEY = DIRECT_ANTHROPIC_KEY || (Deno.env.get('PROXYAPI_KEY') ?? '');
+const ANTHROPIC_URL = DIRECT_ANTHROPIC_KEY || !PROXYAPI_KEY
+  ? 'https://api.anthropic.com/v1/messages'
+  : 'https://api.proxyapi.ru/anthropic/v1/messages';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 
@@ -171,7 +176,7 @@ function sanitizeEnrichment(raw: Record<string, any>): EnrichmentResult {
 }
 
 async function askProxyApi(body: Record<string, unknown>, retried = false): Promise<unknown> {
-  const resp = await fetch('https://api.proxyapi.ru/anthropic/v1/messages', {
+  const resp = await fetch(ANTHROPIC_URL, {
     method: 'POST',
     headers: { 'x-api-key': PROXYAPI_KEY, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -1287,7 +1292,7 @@ Deno.serve(async (req: Request) => {
   }
 
   if (!PROXYAPI_KEY) {
-    return new Response(JSON.stringify({ error: 'PROXYAPI_KEY не задан в секретах функции' }), {
+    return new Response(JSON.stringify({ error: 'ANTHROPIC_API_KEY не задан в секретах функции' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });

@@ -47,7 +47,12 @@ import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = 'https://iohcdylttyuhwovztrbk.supabase.co';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const PROXYAPI_KEY = process.env.PROXYAPI_KEY;
+// Прямой Anthropic API (ANTHROPIC_API_KEY); PROXYAPI_KEY — только переходный
+// запасной вариант, пока прямой ключ не заведён в секретах (12.12.2026).
+const PROXYAPI_KEY = process.env.ANTHROPIC_API_KEY || process.env.PROXYAPI_KEY;
+const ANTHROPIC_URL = process.env.ANTHROPIC_API_KEY || !process.env.PROXYAPI_KEY
+  ? 'https://api.anthropic.com/v1/messages'
+  : 'https://api.proxyapi.ru/anthropic/v1/messages';
 const DRY_RUN = process.argv.includes('--dry-run');
 
 if (!DRY_RUN) {
@@ -56,7 +61,7 @@ if (!DRY_RUN) {
     process.exit(1);
   }
   if (!PROXYAPI_KEY) {
-    console.error('Не задана переменная окружения PROXYAPI_KEY (или запусти с --dry-run)');
+    console.error('Не задана переменная окружения ANTHROPIC_API_KEY (или запусти с --dry-run)');
     process.exit(1);
   }
 }
@@ -253,7 +258,7 @@ function sanitizeResults(raw, excludeKeys, region) {
 }
 
 async function fetchWebSearchResults(region, itemsText, sectionTitle, extra, excludeNames) {
-  const resp = await fetch('https://api.proxyapi.ru/anthropic/v1/messages', {
+  const resp = await fetch(ANTHROPIC_URL, {
     method: 'POST',
     headers: {
       'x-api-key': PROXYAPI_KEY,

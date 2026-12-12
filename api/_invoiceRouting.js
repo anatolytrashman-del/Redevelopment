@@ -39,7 +39,7 @@
 import { normalizeRecognized, parseModelJson, recognizeInvoice } from './_invoiceRecognition.js';
 import { applyRecognizedInvoice } from './_invoiceApply.js';
 import { saveReliabilityIfNew } from './_checko.js';
-import { proxyApiKeyProblem } from './_proxyapi.js';
+import { anthropicApiKey, anthropicKeyProblem, anthropicMessagesUrl } from './_llm.js';
 import { fetchPositionsForRequests, fetchRequestPositions, restGet, restGetAll, restInsert } from './_supplyDb.js';
 
 const MODEL = 'claude-haiku-4-5-20251001';
@@ -171,7 +171,7 @@ function shorten(value, max = 120) {
 // (счёт + реальный список поставок) — маршрутизация целиком требует
 // service-role ключа, а этот кусок можно прогнать отдельно.
 export async function chooseRequestWithModel(recognized, candidates) {
-  const keyProblem = proxyApiKeyProblem();
+  const keyProblem = anthropicKeyProblem();
   if (keyProblem) throw new Error(keyProblem);
 
   const lines = recognized.items
@@ -190,10 +190,10 @@ export async function chooseRequestWithModel(recognized, candidates) {
     })
     .join('\n');
 
-  const resp = await fetch('https://api.proxyapi.ru/anthropic/v1/messages', {
+  const resp = await fetch(anthropicMessagesUrl(), {
     method: 'POST',
     headers: {
-      'x-api-key': process.env.PROXYAPI_KEY,
+      'x-api-key': anthropicApiKey(),
       'anthropic-version': '2023-06-01',
       'Content-Type': 'application/json',
     },
