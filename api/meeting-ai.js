@@ -8,7 +8,7 @@
 // api/summarize-meeting.js и api/suggest-tasks.js, логика ниже перенесена
 // как есть, без изменений).
 
-import { proxyApiKeyProblem } from './_proxyapi.js';
+import { openaiApiKey, openaiChatCompletionsUrl, openaiKeyProblem } from './_llm.js';
 import { requireStaffAuth } from './_auth.js';
 import { applyFinishedBoxJobs, defaultDeps, enqueueMeetingSummary, serverAiEnabled } from './_aiBox.js';
 
@@ -80,10 +80,10 @@ ${alreadySuggested.length > 0 ? `- Эти задачи уже предлагал
 }
 
 async function callProxyApi(messages, extra) {
-  const resp = await fetch('https://api.proxyapi.ru/openai/v1/chat/completions', {
+  const resp = await fetch(openaiChatCompletionsUrl(), {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${process.env.PROXYAPI_KEY}`,
+      Authorization: `Bearer ${openaiApiKey()}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ model: MODEL, messages, ...extra }),
@@ -198,7 +198,7 @@ async function handler(req, res) {
     return;
   }
   const needsServerAi = action === 'suggest-tasks' || (action === 'summarize' && serverAiEnabled());
-  const keyProblem = needsServerAi ? proxyApiKeyProblem() : null;
+  const keyProblem = needsServerAi ? openaiKeyProblem() : null;
   if (keyProblem) {
     res.status(500).json({ error: keyProblem });
     return;

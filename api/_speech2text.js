@@ -8,7 +8,7 @@ export function speech2TextKeyProblem() {
   if (!key) {
     return 'SPEECH2TEXT_API_KEY не настроен в переменных окружения Vercel';
   }
-  // Та же защита, что и у PROXYAPI_KEY (см. _proxyapi.js) — ключ, вставленный
+  // Та же защита, что и у PROXYAPI_KEY (см. _llm.js) — ключ, вставленный
   // в замаскированном виде из личного кабинета, ронял бы fetch невнятной
   // ошибкой про ByteString вместо понятного сообщения.
   if (/[^\x21-\x7e]/.test(key)) {

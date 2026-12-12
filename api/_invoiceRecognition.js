@@ -20,7 +20,7 @@
 // Haiku, деньги не тратятся); (2) сама модель дополнительно решает
 // isInvoice — короткий документ без счёта (например, обычное письмо-
 // вложение не по теме) не считается счётом, ничего не подставляется.
-import { proxyApiKeyProblem } from './_proxyapi.js';
+import { anthropicApiKey, anthropicKeyProblem, anthropicMessagesUrl } from './_llm.js';
 import { extractDocxText } from './_docxText.js';
 import { extractXlsxText } from './_xlsxText.js';
 import { invalidInnReason } from './_checko.js';
@@ -188,7 +188,7 @@ const TEXT_MODE_SUFFIX = `
 const EMAIL_TEXT_LIMIT = 6000;
 
 export async function recognizeInvoiceFromText(text, { subject } = {}) {
-  const keyProblem = proxyApiKeyProblem();
+  const keyProblem = anthropicKeyProblem();
   if (keyProblem) throw new Error(keyProblem);
 
   const clean = String(text ?? '').trim().slice(0, EMAIL_TEXT_LIMIT);
@@ -299,7 +299,7 @@ async function buildOfficeContent(fileUrl, fileName, ext) {
 // PDF/картинки модель читает его напрямую по URL; для .docx — сами скачиваем
 // и извлекаем текст (см. buildDocxContent).
 export async function recognizeInvoice(fileUrl, fileName, emailContext = null) {
-  const keyProblem = proxyApiKeyProblem();
+  const keyProblem = anthropicKeyProblem();
   if (keyProblem) throw new Error(keyProblem);
 
   const ext = String(fileName || '').split('.').pop()?.toLowerCase();
@@ -328,10 +328,10 @@ export async function recognizeInvoice(fileUrl, fileName, emailContext = null) {
 // и счёт из вложения ляжет в базу иначе, чем тот же счёт, набранный
 // менеджером прямо в тексте письма.
 async function callInvoiceModel(content, { system, maxTokens }) {
-  const resp = await fetch('https://api.proxyapi.ru/anthropic/v1/messages', {
+  const resp = await fetch(anthropicMessagesUrl(), {
     method: 'POST',
     headers: {
-      'x-api-key': process.env.PROXYAPI_KEY,
+      'x-api-key': anthropicApiKey(),
       'anthropic-version': '2023-06-01',
       'Content-Type': 'application/json',
     },

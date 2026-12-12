@@ -50,7 +50,7 @@ export function checkoKeyProblem() {
   if (!key) {
     return 'Ключ Checko не настроен в переменных окружения Vercel (ожидается CHECKO_API_KEY или CHEKO_API_KEY)';
   }
-  // Та же защита, что и у PROXYAPI_KEY (см. _proxyapi.js): ключ,
+  // Та же защита, что и у PROXYAPI_KEY (см. _llm.js): ключ,
   // скопированный из личного кабинета в замаскированном виде, роняет fetch
   // невнятной ошибкой при сборке URL — ловим до запроса.
   if (/[^\x21-\x7e]/.test(key)) {

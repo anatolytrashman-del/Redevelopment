@@ -121,9 +121,12 @@ async function auditPage(browser, url, viewport, outDir, axeSource) {
 }
 
 async function visionReview(screenshotPath, url, viewportName) {
-  const apiKey = process.env.PROXYAPI_KEY;
+  const apiKey = process.env.ANTHROPIC_API_KEY || process.env.PROXYAPI_KEY;
+  const apiUrl = process.env.ANTHROPIC_API_KEY || !process.env.PROXYAPI_KEY
+    ? 'https://api.anthropic.com/v1/messages'
+    : 'https://api.proxyapi.ru/anthropic/v1/messages';
   if (!apiKey) {
-    return { error: 'PROXYAPI_KEY не задан в окружении — vision-проверка пропущена' };
+    return { error: 'ANTHROPIC_API_KEY не задан в окружении — vision-проверка пропущена' };
   }
   const imageBase64 = fs.readFileSync(screenshotPath).toString('base64');
   const body = {
@@ -150,7 +153,7 @@ async function visionReview(screenshotPath, url, viewportName) {
   };
   let res;
   try {
-    res = await fetch('https://api.proxyapi.ru/anthropic/v1/messages', {
+    res = await fetch(apiUrl, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
