@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Тот же коммит, из которого взят сам workflow: в PR это merge-коммит PR,
           # иначе ветка по умолчанию его ещё не содержит.
