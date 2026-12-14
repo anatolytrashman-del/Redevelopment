@@ -40,7 +40,7 @@ jobs:
           # rewrite asset paths in pages copy already absolute to /zakupki-static
           printf '%s\n' '<!DOCTYPE html><meta http-equiv="refresh" content="0;url=./zakupki/"><title>zakupki</title>' > _site/index.html
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
