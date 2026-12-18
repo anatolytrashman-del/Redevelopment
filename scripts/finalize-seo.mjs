@@ -12,6 +12,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DEPLOYED_SITE_MODE, MALLS_ORIGIN, OFFICES_ORIGIN, PLATFORM_ORIGIN } from './domainSplit.mjs';
 import { rewriteBcHubTitle, rewriteCatalogHomeLinks } from './catalogHtmlRewrites.mjs';
+import { applyUmamiTracker } from './umamiTracker.mjs';
 
 const DIST = resolve(process.cwd(), 'dist');
 
@@ -197,13 +198,16 @@ for (const file of htmlFiles(DIST)) {
   scanned++;
   const html = readFileSync(file, 'utf8');
   const relPath = file.slice(DIST.length + 1).split('\\').join('/');
-  const next = applyCatalogSeoFixes(stripEmptyJsonLd(html), relPath);
+  // 3) Umami (T-23c): загрузчик в каждом публичном HTML — в т.ч. в снапшотах,
+  // которые быстрый режим пререндера скопировал с прода без него; из шеллов
+  // админки и служебных страниц — вырезать (scripts/umamiTracker.mjs).
+  const next = applyUmamiTracker(applyCatalogSeoFixes(stripEmptyJsonLd(html), relPath), relPath);
   if (next !== html) {
     writeFileSync(file, next);
     changed++;
   }
 }
-console.log(`[finalize-seo] пустые JSON-LD убраны в ${changed} из ${scanned} HTML`);
+console.log(`[finalize-seo] пустые JSON-LD / Umami обновлены в ${changed} из ${scanned} HTML`);
 
 const origin =
   DEPLOYED_SITE_MODE === 'offices' ? OFFICES_ORIGIN : DEPLOYED_SITE_MODE === 'malls' ? MALLS_ORIGIN : PLATFORM_ORIGIN;

@@ -18,6 +18,7 @@ import {
   isPreviewVercelHost,
   matreshkaSlugForHost,
 } from './src/lib/matreshkaHosts.js';
+import { handleUmamiProxy, isUmamiProxyPath } from './src/lib/umamiProxy';
 
 
 // Vercel Routing Middleware — реальный HTTP 404 для несуществующих страниц.
@@ -408,6 +409,15 @@ function platformOldCatalogRedirect(url: URL): Response | null {
 export default async function middleware(request: Request) {
   const url = new URL(request.url);
   const { pathname } = url;
+
+  // Umami (cookieless) через свой домен: /_m/s.js, /_m/e.js, /_m/api/send →
+  // vault.lobsters.pro/u/*. Самая первая ветка — раньше хостов «Матрешки»,
+  // редиректов, 404 и прокси lobsters.pro/admin: /_m/* ни на одном хосте не
+  // уходит дальше. Подробности — src/lib/umamiProxy.ts.
+  if (isUmamiProxyPath(pathname)) {
+    return handleUmamiProxy(request);
+  }
+
   const host = request.headers.get('host') ?? url.host;
   const siteMode = edgeSiteMode();
   const normalized = normalizePathname(pathname);

@@ -9,6 +9,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { stripThirdPartyAnalytics } from './stripThirdPartyAnalytics.mjs';
+import { stripUmamiLoader } from './umamiTracker.mjs';
 
 const DIST_DIR = 'dist';
 const base404 = join(DIST_DIR, '404.html');
@@ -52,9 +53,15 @@ html = html.replace(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi, (m, co
 // Метрика (__startMetrika) и VK-пиксель (__startTmr, top-fwz1.mail.ru) + их noscript-пиксели —
 // на хостах «Матрешки» и в /platform/* счётчиков нет.
 html = stripThirdPartyAnalytics(html);
+// Umami (T-23c) — только на публичных сайтах. Шаг идёт после finalize-seo,
+// который уже вставил загрузчик в 404.html/index.html, — снимаем явно.
+html = stripUmamiLoader(html);
 html = html.replace(/\s*<noscript>(?:(?!<\/noscript>)[\s\S])*?(?:mc\.yandex\.ru|top-fwz1\.mail\.ru)[\s\S]*?<\/noscript>/gi, '');
 if (/mc\.yandex\.ru\/(?:metrika|watch)|top-fwz1\.mail\.ru|ym\(111858495/.test(html)) {
   throw new Error('[generate-matreshka-shell] в matreshka.html остались счётчики Метрики/VK');
+}
+if (/id="umami-loader"|\/_m\/s\.js/.test(html)) {
+  throw new Error('[generate-matreshka-shell] в matreshka.html остался загрузчик Umami');
 }
 
 writeFileSync(outPath, html, 'utf8');

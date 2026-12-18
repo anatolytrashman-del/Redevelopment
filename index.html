@@ -407,6 +407,52 @@
       }
     </script>
 
+    <!-- Umami (T-23c, 2026-12-18): cookieless-аналитика без баннера, через
+         свой домен — скрипт, companion и приём событий под /_m/ проксирует
+         middleware.ts на vault.lobsters.pro (src/lib/umamiProxy.ts).
+         websiteId — по location.hostname; на превью *.vercel.app, неизвестных
+         хостах, служебных путях (/admin, /420, /tasks, /platform, токен-
+         страницы), у ботов и при ?prerender=1 не подключается.
+         ФАЙЛ-БЛИЗНЕЦ: тег целиком — UMAMI_LOADER_TAG в
+         scripts/umamiTracker.mjs (тест сверяет). Из шеллов админки и
+         служебных страниц его вырезает scripts/finalize-seo.mjs. -->
+    <script type="text/javascript" id="umami-loader">
+      (function () {
+        try {
+          var ids = {
+            'lobsters.pro': '062c8d8f-e524-49c5-a869-8b46735194eb',
+            'www.lobsters.pro': '062c8d8f-e524-49c5-a869-8b46735194eb',
+            'officelist.pro': '909e296b-da6c-4919-a455-76ba3461efb6',
+            'www.officelist.pro': '909e296b-da6c-4919-a455-76ba3461efb6',
+            'malllist.pro': '90dba21d-f215-45e4-98b8-1148b50d8d30',
+            'www.malllist.pro': '90dba21d-f215-45e4-98b8-1148b50d8d30',
+            'redevelopment.pro': '3ed22932-61c1-419b-abe2-01fc541c71b4',
+            'www.redevelopment.pro': '3ed22932-61c1-419b-abe2-01fc541c71b4'
+          };
+          var host = location.hostname;
+          var id = Object.prototype.hasOwnProperty.call(ids, host) ? ids[host] : '';
+          if (!id || window.__isLikelyBot || location.search.indexOf('prerender=1') !== -1) { return; }
+          var service = /^\/(?:admin|420|tasks|platform|tz|estimate|plan|summary|business-upload|pitch|nl)(?:[/.]|$)|^\/favorites\/./;
+          if (service.test(location.pathname)) { return; }
+          window.__umamiBeforeSend = function (type, payload) {
+            try {
+              var path = payload && payload.url ? new URL(payload.url, location.href).pathname : location.pathname;
+              return service.test(path) ? null : payload;
+            } catch (e) { return payload; }
+          };
+          var add = function (src, attrs) {
+            var s = document.createElement('script');
+            s.defer = true;
+            s.src = src;
+            for (var k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k)) { s.setAttribute(k, attrs[k]); } }
+            document.head.appendChild(s);
+          };
+          add('/_m/s.js', { 'data-website-id': id, 'data-host-url': '/_m', 'data-exclude-hash': 'true', 'data-before-send': '__umamiBeforeSend' });
+          add('/_m/e.js', {});
+        } catch (e) { /* аналитика не должна ломать страницу */ }
+      })();
+    </script>
+
     <!-- Top.Mail.Ru (VK Реклама / VK Ретаргетинг) pixel — тот же принцип
          отложенной вставки, что и у Метрики выше: window._tmr — просто
          массив-очередь (не сетевой вызов), pageView кладётся в него сразу

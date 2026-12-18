@@ -25,6 +25,7 @@
 // заголовком (см. scripts/generate-og-cards.mjs).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { stripUmamiLoader } from './umamiTracker.mjs';
 
 const DIST_DIR = 'dist';
 const SITE_ORIGIN = 'https://redevelopment.pro';
@@ -94,8 +95,10 @@ const escapeAttr = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 function buildShell(template, { path, title, description }) {
   const fullTitle = title === 'Админка Redevelopment' ? title : `${title}${SUFFIX}`;
   const url = `${SITE_ORIGIN}/${path}`;
+  // Umami (T-23c) в админке не нужен. finalize-seo тоже снимает его с
+  // dist/admin/**, здесь — подстраховка на случай другого порядка шагов.
   return (
-    template
+    stripUmamiLoader(template)
       .replace(/<title>.*?<\/title>/, `<title>${escapeAttr(fullTitle)}</title>`)
       .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escapeAttr(description)}$2`)
       .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${escapeAttr(fullTitle)}$2`)
