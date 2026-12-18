@@ -43,6 +43,7 @@ function upstreamHeaders(call: Call): Headers {
 beforeEach(() => {
   // Дефолтный список доверенных прокси (185.207.1.94), независимо от окружения.
   vi.stubEnv('TRUSTED_PROXY_IPS', '');
+  vi.stubEnv('UMAMI_PROXY_SECRET', '');
 });
 
 afterEach(() => {
@@ -345,5 +346,21 @@ describe('middleware: /_m/* — первая ветка на любом хост
     const res = await middleware(new Request('https://lobsters.pro/admin/x', { headers: { host: 'lobsters.pro' } }));
     expect(res.headers.get('x-middleware-rewrite')).toContain('vibecoding-xi-ecru.vercel.app/admin/x');
     expect(m.calls).toHaveLength(0);
+  });
+});
+
+describe('UMAMI_PROXY_SECRET', () => {
+  it('прокидывает x-umami-proxy-secret при заданном UMAMI_PROXY_SECRET и не шлёт без него', async () => {
+    const m = mockFetch(() => new Response('{"ok":true}', { status: 200 }));
+
+    vi.stubEnv('UMAMI_PROXY_SECRET', '  secret-token-123  ');
+    const r1 = await handleUmamiProxy(sendRequest({ 'x-vercel-forwarded-for': '217.69.128.1' }), m.fn);
+    expect(r1.status).toBe(200);
+    expect(upstreamHeaders(m.calls[0]).get('x-umami-proxy-secret')).toBe('secret-token-123');
+
+    vi.stubEnv('UMAMI_PROXY_SECRET', '');
+    const r2 = await handleUmamiProxy(sendRequest({ 'x-vercel-forwarded-for': '217.69.128.1' }), m.fn);
+    expect(r2.status).toBe(200);
+    expect(upstreamHeaders(m.calls[1]).has('x-umami-proxy-secret')).toBe(false);
   });
 });

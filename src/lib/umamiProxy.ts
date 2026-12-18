@@ -210,6 +210,8 @@ async function proxySend(request: Request, fetchImpl: typeof fetch): Promise<Res
   if (cache && cache.length <= MAX_CACHE_HEADER_LENGTH) headers.set('x-umami-cache', cache);
   const ip = clientIpFromHeaders(request.headers);
   if (ip) headers.set('x-umami-client-ip', ip);
+  const secret = String(edgeEnv().UMAMI_PROXY_SECRET || '').trim();
+  if (secret) headers.set('x-umami-proxy-secret', secret);
 
   let res: Response;
   let text: string;
