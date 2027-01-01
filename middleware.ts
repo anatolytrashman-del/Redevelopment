@@ -19,6 +19,7 @@ import {
   matreshkaSlugForHost,
 } from './src/lib/matreshkaHosts.js';
 import { handleUmamiProxy, isUmamiProxyPath } from './src/lib/umamiProxy';
+import { lobstersNotFoundResponse, lobstersPageResponse } from './src/lib/lobstersPages';
 
 
 // Vercel Routing Middleware — реальный HTTP 404 для несуществующих страниц.
@@ -421,6 +422,23 @@ export default async function middleware(request: Request) {
   const host = request.headers.get('host') ?? url.host;
   const siteMode = edgeSiteMode();
   const normalized = normalizePathname(pathname);
+
+  // lobsters.pro: своя главная, /privacy, /terms и файл Search Console (src/lib/lobstersPages.ts),
+  // раньше siteMode и корня платформы — иначе / и /privacy отдавали SPA-шелл с чужим брендом.
+  // Остальные страницы — нейтральный 404; /admin, /420, /tasks (ветки ниже), /api/, /_vercel/ и статика кроме .html — как раньше.
+  {
+    const bareHost = host.replace(/^www\./, '').toLowerCase();
+    if (bareHost === 'lobsters.pro') {
+      const lobstersPage = lobstersPageResponse(normalized);
+      if (lobstersPage) return lobstersPage;
+      const passThrough =
+        ['/admin', '/420', '/tasks'].some((p) => normalized === p || normalized.startsWith(p + '/')) ||
+        normalized.startsWith('/api/') ||
+        normalized.startsWith('/_vercel/') ||
+        (hasKnownStaticExtension(normalized) && !/\.html?$/i.test(normalized));
+      if (!passThrough) return lobstersNotFoundResponse();
+    }
+  }
 
   // Ранняя ветка для клиентских хостов «Матрешка» (блок 1 auth, до siteMode-логики и KNOWN).
   // /api/* + статика → next(); /robots.txt → Disallow; остальное → rewrite на matreshka.html + noindex.
